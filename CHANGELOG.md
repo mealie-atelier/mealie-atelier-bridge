@@ -4,6 +4,8 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-11-29
+
 ### Fixed
 
 - A Mealie 403 (Mealie 3.30 and later refuses new foods and units for users without the organize permission) is no longer reported as a rejected token: commands answer `mealie_forbidden`, with a text that names the missing Mealie permission, and no re-authentication starts. A 401 still answers `mealie_auth` and still starts re-authentication.
@@ -15,7 +17,7 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 - A config entry stored by a newer version of the Bridge is refused instead of loaded with an unknown data shape.
 - Removing the entry no longer reads the recipe backup store before deleting it; the store keys live in `const.py`.
 - The README, the installation guide and the FAQ no longer describe a catalog fallback: search is the way, manual installation stays.
-- Dev: the tests use `pytest-homeassistant` (Home Assistant 2026.11.3), which also runs on 2026.12.0b2.
+- Dev: the tests use `pytest-homeassistant` (Home Assistant 2026.11.3), which also runs on 2026.12.0b2. An existing checkout needs `uv sync --all-groups` once: `uv run` keeps the old `pytest-homeassistant-custom-component` installed, and its plugin breaks the run (`httpx was already imported`).
 
 ## [0.13.0] - 2026-11-12
 
@@ -219,7 +221,8 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 Before 0.10.0 the repository was an unreleased developer preview with no tagged versions. It contained the initial import of the Bridge source (secure server-side Mealie access, WebSocket commands for recipes, meal plans, shopping lists, nutrition, cooking sessions and timers, optional read-only mode, German and English setup translations), the pasta and tomatoes brand artwork, security and support links, and the first FAQ.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.12.8...v0.13.0
 [0.12.8]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.12.7...v0.12.8
 [0.12.7]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.12.6...v0.12.7
