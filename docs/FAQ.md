@@ -38,7 +38,7 @@ Yes. Before every recipe write (structured ingredients, name, description, servi
 
 ## Does removing a step photo delete the file in Mealie?
 
-No. Mealie v3.29 has no endpoint to delete a recipe asset. Removing or replacing a step photo only removes the reference from the step and the entry from the recipe's asset list. The image file stays on the Mealie disk until you clean it up there.
+No. Mealie (checked up to v3.31) has no endpoint to delete a recipe asset. Removing or replacing a step photo only removes the reference from the step and the entry from the recipe's asset list. The image file stays on the Mealie disk until you clean it up there.
 
 ## How do I uninstall it?
 

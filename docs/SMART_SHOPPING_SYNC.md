@@ -47,7 +47,7 @@ It uses Home Assistant's generic to-do entity, so any integration whose to-do li
 | Destination | Status |
 |---|---|
 | Home Assistant Shopping list (`todo.shopping_list`) | Passed the live end-to-end test: preview, first-batch gate, confirmed delivery, duplicate skip, after-add trigger, move mode. |
-| Bring! | Passed the same live end-to-end test through Home Assistant's Bring! integration: preview, first-batch gate, confirmed delivery, duplicate skip, after-add trigger, move mode. Verified with Mealie v3.29.0. |
+| Bring! | Passed the same live end-to-end test through Home Assistant's Bring! integration: preview, first-batch gate, confirmed delivery, duplicate skip, after-add trigger, move mode. Verified with Mealie v3.31.0. |
 
 Other to-do integrations that can add items should work. Please report results in the [discussions](https://github.com/orgs/mealie-atelier/discussions).
 
