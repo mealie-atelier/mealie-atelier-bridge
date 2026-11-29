@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.components.websocket_api.const import DOMAIN as WEBSOCKET_DOMAIN
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
-from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.mealie_atelier import websocket
 from custom_components.mealie_atelier.const import (
@@ -395,7 +395,9 @@ def test_ai_failures_use_their_own_error_code():
     ):
         connection = MagicMock()
         _fail(connection, {"id": 7}, exc)
-        connection.send_error.assert_called_once_with(7, code, str(exc))
+        connection.send_error.assert_called_once_with(
+            7, code, str(exc), translation_key=code, translation_domain="mealie_atelier"
+        )
 
 
 def test_translated_validation_errors_keep_their_own_code():
@@ -473,3 +475,59 @@ async def test_ai_commands_use_the_card_language_else_the_home_assistant_languag
             assert (await send(client, dict(message, language="fr")))["success"]
         assert subs.call_args.args[-1] == "fr"
         assert review.call_args.args[-1] == "fr"
+
+
+async def test_studio_commands_answer_a_missing_entry_like_every_other_command(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, hass_ws_client: WebSocketGenerator
+):
+    client = await hass_ws_client()
+    commands = [
+        {"type": "mealie_atelier/studio_state"},
+        {
+            "type": "mealie_atelier/studio_update",
+            "action": "pantry_put",
+            "payload": {"name": "Rice", "amount": 100, "unit": "g"},
+        },
+        {"type": "mealie_atelier/studio_substitute", "ingredient": "milk", "recipe": "soup"},
+        {"type": "mealie_atelier/studio_ai_audit", "slug": "gnocchi"},
+    ]
+    for command in commands:
+        response = await send(client, {**command, "entry_id": "missing"})
+        assert response["error"]["code"] == "entry_not_found", command["type"]
+        assert response["error"]["translation_key"] == "entry_not_found"
+        assert response["error"]["translation_domain"] == "mealie_atelier"
+
+
+async def test_studio_errors_carry_their_translation_key(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    hass_read_only_access_token: str,
+):
+    first = await hass_ws_client()
+    update = {
+        "type": "mealie_atelier/studio_update",
+        "action": "journal_set",
+        "payload": {"slug": "gnocchi", "note": "More sage"},
+    }
+    assert (await send(first, {**update, "expected_revision": 0}))["success"]
+    second = await hass_ws_client(hass, hass_read_only_access_token)
+    conflict = await send(second, {**update, "expected_revision": 0})
+    assert conflict["error"]["code"] == "conflict"
+    assert conflict["error"]["translation_key"] == "conflict"
+    assert conflict["error"]["translation_domain"] == "mealie_atelier"
+
+
+async def test_studio_update_without_expected_revision_is_last_write_wins(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, hass_ws_client: WebSocketGenerator
+):
+    client = await hass_ws_client()
+    update = {
+        "type": "mealie_atelier/studio_update",
+        "action": "pantry_put",
+        "payload": {"name": "Rice", "amount": 100, "unit": "g"},
+    }
+    assert (await send(client, update))["success"]
+    assert (await send(client, update))["success"]
+    state = await send(client, {"type": "mealie_atelier/studio_state"})
+    assert state["result"]["revision"] == 2

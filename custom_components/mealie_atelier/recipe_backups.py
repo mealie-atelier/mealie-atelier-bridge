@@ -17,7 +17,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .api import MealieClient, MealieError, safe_id
-from .const import BACKUP_MAX_RECIPES, BACKUPS_PER_RECIPE, IMAGE_BACKUPS_PER_RECIPE
+from .const import (
+    BACKUP_MAX_RECIPES,
+    BACKUP_STORE_KEY,
+    BACKUPS_PER_RECIPE,
+    IMAGE_BACKUPS_PER_RECIPE,
+)
 from .errors import AtelierError
 
 STORE_VERSION = 1
@@ -104,7 +109,7 @@ class RecipeBackupStore:
         store = Store(
             hass,
             STORE_VERSION,
-            f"mealie_atelier_recipe_backups_{entry_id}",
+            BACKUP_STORE_KEY.format(entry_id),
             minor_version=STORE_MINOR_VERSION,
         )
         data = await store.async_load()

@@ -25,7 +25,12 @@ from .api import (
     apply_shopping_changes,
     shopping_rename_applied,
 )
-from .const import OFFLINE_PRUNE_DAYS, OFFLINE_RECORD_LIMIT, OFFLINE_STORE_VERSION
+from .const import (
+    OFFLINE_PRUNE_DAYS,
+    OFFLINE_RECORD_LIMIT,
+    OFFLINE_STORE_KEY,
+    OFFLINE_STORE_VERSION,
+)
 from .errors import AtelierError
 from .recipe_editing import _run
 
@@ -211,7 +216,7 @@ class OfflineLedger:
     def __init__(self, hass: HomeAssistant, entry_id: str, client: MealieClient) -> None:
         self._client = client
         self._store: Store[dict[str, Any]] = Store(
-            hass, OFFLINE_STORE_VERSION, f"mealie_atelier_offline_{entry_id}"
+            hass, OFFLINE_STORE_VERSION, OFFLINE_STORE_KEY.format(entry_id)
         )
         self._lock = asyncio.Lock()
         self.data: dict[str, dict[str, Any]] = {}

@@ -4,6 +4,15 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Changed
+
+- Studio commands answer a missing or unavailable entry with `entry_not_found`, `entry_reauth` or `entry_unavailable` like every other command, and `unauthorized`, `conflict` and `invalid_request` errors carry their translation key.
+- Diagnostics redact the list of Home Assistant users with write access.
+- A config entry stored by a newer version of the Bridge is refused instead of loaded with an unknown data shape.
+- Removing the entry no longer reads the recipe backup store before deleting it; the store keys live in `const.py`.
+- The README, the installation guide and the FAQ no longer describe a catalog fallback: search is the way, manual installation stays.
+- Dev: the tests use `pytest-homeassistant` (Home Assistant 2026.11.3), which also runs on 2026.12.0b2.
+
 ## [0.13.0] - 2026-11-12
 
 ### Added

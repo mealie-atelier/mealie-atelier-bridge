@@ -15,11 +15,19 @@ from .const import (
     CONF_FDC_KEY,
     CONF_READ_ONLY,
     CONF_TIMER_NOTIFY_SERVICE,
+    CONF_WRITE_USERS,
     DOMAIN,
 )
 from .models import MealieAtelierConfigEntry
 
-TO_REDACT = {CONF_API_TOKEN, CONF_AI_KEY, CONF_FDC_KEY, CONF_TIMER_NOTIFY_SERVICE, CONF_URL}
+TO_REDACT = {
+    CONF_API_TOKEN,
+    CONF_AI_KEY,
+    CONF_FDC_KEY,
+    CONF_TIMER_NOTIFY_SERVICE,
+    CONF_URL,
+    CONF_WRITE_USERS,
+}
 
 
 async def async_get_config_entry_diagnostics(

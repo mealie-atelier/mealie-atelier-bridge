@@ -124,6 +124,10 @@ def main() -> None:
                 raised = page.locator(".modal-backdrop").evaluate(DIALOG_ON_TOP)
                 if not raised:
                     raise SystemExit(f"FAIL the recipe dialog is covered or clipped ({scheme})")
+                # Let the open animation finish, or the screenshot shows a half transparent dialog.
+                page.locator(".modal-backdrop").evaluate(
+                    "el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished))"
+                )
                 page.screenshot(path=str(OUT / f"recipe-{scheme}.png"))
                 print(f"ok   recipe dialog opens above the sidebar ({scheme})")
                 context.close()

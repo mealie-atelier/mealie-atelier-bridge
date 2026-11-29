@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+from typing import Any
+
 import aiohttp
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.mealie_atelier.alarms import TimerManager
 from custom_components.mealie_atelier.api import MealieClient
-from custom_components.mealie_atelier import async_migrate_entry
-from custom_components.mealie_atelier.const import CONF_WRITE_USERS, DOMAIN
+from custom_components.mealie_atelier import AUTH_CHECK_INTERVAL, async_migrate_entry
+from custom_components.mealie_atelier.const import (
+    ALARMS_STORE_KEY,
+    BACKUP_STORE_KEY,
+    CONF_WRITE_USERS,
+    DOMAIN,
+    OFFLINE_STORE_KEY,
+    STUDIO_STORE_KEY,
+)
 from custom_components.mealie_atelier.permissions import can_write
 
 from .conftest import MEALIE_URL
@@ -35,6 +46,52 @@ async def test_setup_and_unload_entry(hass: HomeAssistant, setup_integration: Mo
     assert entry.state is ConfigEntryState.NOT_LOADED
     assert task.done()
     assert data.alarms.task is None
+
+
+async def test_unload_cancels_the_token_check(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+):
+    assert await hass.config_entries.async_unload(setup_integration.entry_id)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{MEALIE_URL}/api/users/self", status=401)
+
+    freezer.tick(AUTH_CHECK_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert aioclient_mock.call_count == 0
+
+
+async def test_downgraded_entry_is_refused(hass: HomeAssistant):
+    entry = MockConfigEntry(domain=DOMAIN, version=3, data={})
+    entry.add_to_hass(hass)
+
+    assert not await async_migrate_entry(hass, entry)
+    assert entry.version == 3
+
+
+async def test_removing_the_entry_deletes_every_store(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    hass_storage: dict[str, Any],
+):
+    entry_id = setup_integration.entry_id
+    keys = [
+        key.format(entry_id)
+        for key in (STUDIO_STORE_KEY, ALARMS_STORE_KEY, OFFLINE_STORE_KEY, BACKUP_STORE_KEY)
+    ]
+    for key in keys:
+        hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": {}}
+
+    await hass.config_entries.async_remove(entry_id)
+    await hass.async_block_till_done()
+
+    for key in keys:
+        assert key not in hass_storage
+    assert not [key for key in hass_storage if entry_id in key]
 
 
 async def test_setup_registers_nothing_in_hass_data(

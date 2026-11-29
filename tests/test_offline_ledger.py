@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.auth.const import GROUP_ID_USER
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import CLIENT_ID
+from pytest_homeassistant.common import CLIENT_ID
 
 from custom_components.mealie_atelier.api import MealieError
 from custom_components.mealie_atelier.const import CONF_READ_ONLY, CONF_WRITE_USERS

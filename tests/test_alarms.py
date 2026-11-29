@@ -12,7 +12,7 @@ from uuid import uuid4
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant.common import async_mock_service
 
 from custom_components.mealie_atelier.alarms import TimerManager
 

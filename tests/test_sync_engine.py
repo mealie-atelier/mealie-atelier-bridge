@@ -15,12 +15,12 @@ from homeassistant.components.shopping_list.common import _get_shopping_data
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
 )
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.mealie_atelier.const import EVENT_SYNC_FINISHED
 from custom_components.mealie_atelier.shopping_sync import SyncManager, engine

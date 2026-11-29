@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.mealie_atelier.shopping_sync import SyncManager
 from custom_components.mealie_atelier.shopping_sync.engine import DESTINATION_RETRY_BACKOFF

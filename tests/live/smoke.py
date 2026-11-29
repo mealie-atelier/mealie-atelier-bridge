@@ -80,6 +80,8 @@ async def offline_replay(smoke: Smoke) -> None:
         ),
         "offline_conflict",
     )
+    # The run leaves nothing behind in the shopping list (this also exercises the delete op).
+    await smoke.ok("offline_replay: cleanup", replay("shopping_delete", {"item_id": item_id}))
 
 
 async def main() -> None:

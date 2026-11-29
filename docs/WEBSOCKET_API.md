@@ -39,7 +39,7 @@ Every command below is registered by the Bridge and nothing else is reachable. A
 | `mealie_atelier/nutrition_calculate` | Calculate nutrition values from the ingredients. | read |
 | `mealie_atelier/nutrition_save` | Save nutrition values to Mealie. | admin |
 | `mealie_atelier/studio_state` | Journal, pantry, family members and session state. | read |
-| `mealie_atelier/studio_update` | Change journal, pantry, family members, helper tasks and session state. The journal needs only that read-only mode is off, family members and helper task edits need a Home Assistant admin. | write |
+| `mealie_atelier/studio_update` | Change journal, pantry, family members, helper tasks and session state. The journal needs only that read-only mode is off, family members and helper task edits need a Home Assistant admin. Send `expected_revision` to refuse a write when another device changed the kitchen first (error `conflict`); without it the last write wins. | write |
 | `mealie_atelier/studio_substitute` | AI ingredient substitution. | read |
 | `mealie_atelier/studio_ai_audit` | AI check of a recipe. | read |
 | `mealie_atelier/alarm_capabilities` | Whether background timers and push notifications are available. | read |

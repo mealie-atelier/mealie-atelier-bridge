@@ -20,10 +20,12 @@ from .api import MealieAuthError, MealieClient, MealieError
 from .config_flow import entry_title, legacy_entry_title
 from .const import (
     ALARMS_STORE_KEY,
+    BACKUP_STORE_KEY,
     CONF_API_TOKEN,
     CONF_TIMER_NOTIFY_SERVICE,
     CONF_VERIFY_SSL,
     DOMAIN,
+    OFFLINE_STORE_KEY,
     STUDIO_STORE_KEY,
 )
 from .errors import request_reauth
@@ -32,6 +34,7 @@ from .offline_ledger import OfflineLedger
 from .permissions import is_read_only
 from .offline_ledger import async_register_commands as async_register_offline_commands
 from .models import MealieAtelierConfigEntry, MealieAtelierData, StudioContext
+from .recipe_backups import STORE_VERSION as BACKUP_STORE_VERSION
 from .recipe_backups import RecipeBackupStore
 from .recipe_editing import async_register_commands as async_register_editing_commands
 from .studio import initial as studio_initial
@@ -72,6 +75,9 @@ _RETITLE_PENDING = "retitle_legacy_title"
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Version 2 keys the unique id on the Mealie account alone, not on "<url>:<account>"."""
+    if entry.version > 2:
+        # A downgrade: the stored data has a shape this version does not know.
+        return False
     if entry.version < 2:
         account_id = str(entry.unique_id).rsplit(":", 1)[-1]
         taken = any(
@@ -193,12 +199,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: MealieAtelierConfigEntr
 
 async def async_remove_entry(hass: HomeAssistant, entry: MealieAtelierConfigEntry) -> None:
     """Delete everything stored for the entry: backups, sync outbox, ledger, studio and timers."""
-    store = await RecipeBackupStore.async_load(hass, entry.entry_id)
-    await store.async_remove()
+    await Store(hass, BACKUP_STORE_VERSION, BACKUP_STORE_KEY.format(entry.entry_id)).async_remove()
     # The outbox holds shopping item titles; nothing of a removed entry may stay behind.
     await SyncStore(hass, entry.entry_id).async_remove()
     # The ledger keeps shopping notes and item ids of queued edits.
-    await Store(hass, 1, f"mealie_atelier_offline_{entry.entry_id}").async_remove()
+    await Store(hass, 1, OFFLINE_STORE_KEY.format(entry.entry_id)).async_remove()
     # The studio store holds family names, pantry and journal, the timer store the timers.
     await Store(hass, 1, STUDIO_STORE_KEY.format(entry.entry_id)).async_remove()
     await Store(hass, 1, ALARMS_STORE_KEY.format(entry.entry_id)).async_remove()

@@ -139,7 +139,9 @@ def _fail(connection, msg: dict, exc: Exception) -> None:
         request_reauth(getattr(connection, "hass", None), msg.get("entry_id"), exc)
     else:
         code = "mealie_error"
-    connection.send_error(msg["id"], code, str(exc)[:220])
+    connection.send_error(
+        msg["id"], code, str(exc)[:220], translation_key=code, translation_domain=DOMAIN
+    )
 
 
 async def _respond(hass, connection, msg, func) -> None:
@@ -370,7 +372,13 @@ async def ws_mutation(hass, connection, msg):
     action = msg["action"]
     # Unknown actions fail before any permission decision can reveal which actions exist.
     if action not in ADMIN_ACTIONS and action not in WRITE_ACTIONS:
-        connection.send_error(msg["id"], "invalid_request", "Unsupported operation")
+        connection.send_error(
+            msg["id"],
+            "invalid_request",
+            "Unsupported operation",
+            translation_key="invalid_request",
+            translation_domain=DOMAIN,
+        )
         return
     if not check(connection, msg, entry, "admin" if action in ADMIN_ACTIONS else "write"):
         return
@@ -571,7 +579,7 @@ async def ws_nutrition_save(hass, connection, msg):
 async def ws_studio_state(hass, connection, msg):
     entry = _entry(hass, msg)
     if not entry:
-        connection.send_error(msg["id"], "not_configured", "Studio storage unavailable")
+        send_missing_entry(hass, connection, msg, "Studio storage unavailable")
         return
     result = deepcopy(entry.runtime_data.studio.state)
     result["journal"] = result.get("journal", {}).get(connection.user.id, {})
@@ -591,7 +599,7 @@ async def ws_studio_state(hass, connection, msg):
 async def ws_studio_update(hass, connection, msg):
     entry = _entry(hass, msg)
     if not entry:
-        connection.send_error(msg["id"], "not_configured", "Studio storage unavailable")
+        send_missing_entry(hass, connection, msg, "Studio storage unavailable")
         return
     ctx = entry.runtime_data.studio
     action = msg["action"]
@@ -601,14 +609,24 @@ async def ws_studio_update(hass, connection, msg):
     elif not check(connection, msg, entry, "write"):
         return
     if action == "family_member" and not connection.user.is_admin:
-        connection.send_error(msg["id"], "unauthorized", "Admin required to edit family members")
+        connection.send_error(
+            msg["id"],
+            "unauthorized",
+            "Admin required to edit family members",
+            translation_key="unauthorized",
+            translation_domain=DOMAIN,
+        )
         return
     try:
         async with ctx.lock:
             current = ctx.state
             if "expected_revision" in msg and current["revision"] != msg["expected_revision"]:
                 connection.send_error(
-                    msg["id"], "conflict", "Another device changed the kitchen. Refresh first"
+                    msg["id"],
+                    "conflict",
+                    "Another device changed the kitchen. Refresh first",
+                    translation_key="conflict",
+                    translation_domain=DOMAIN,
                 )
                 return
             scoped = deepcopy(current)
@@ -648,6 +666,8 @@ async def ws_studio_update(hass, connection, msg):
                         msg["id"],
                         "unauthorized",
                         "Only admins can create, edit or approve helper tasks",
+                        translation_key="unauthorized",
+                        translation_domain=DOMAIN,
                     )
                     return
                 if toggle:
@@ -720,7 +740,7 @@ async def ws_studio_update(hass, connection, msg):
 async def ws_studio_substitute(hass, connection, msg):
     entry = _entry(hass, msg)
     if not entry:
-        connection.send_error(msg["id"], "not_configured", "Studio unavailable")
+        send_missing_entry(hass, connection, msg, "Studio unavailable")
         return
     try:
         result = await ai_substitutes(
@@ -747,7 +767,7 @@ async def ws_studio_substitute(hass, connection, msg):
 async def ws_studio_ai_audit(hass, connection, msg):
     entry = _entry(hass, msg)
     if not entry:
-        connection.send_error(msg["id"], "not_configured", "Studio unavailable")
+        send_missing_entry(hass, connection, msg, "Studio unavailable")
         return
     try:
         recipe = await entry.runtime_data.client.recipe(msg["slug"])

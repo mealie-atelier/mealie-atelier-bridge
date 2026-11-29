@@ -13,7 +13,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_URL
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.selector import TextSelector, TextSelectorType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mealie_atelier.api import MealieAuthError, MealieError
 from custom_components.mealie_atelier.const import (
