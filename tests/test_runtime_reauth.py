@@ -15,7 +15,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.mealie_atelier import AUTH_CHECK_INTERVAL
-from custom_components.mealie_atelier.api import MealieAuthError
+from custom_components.mealie_atelier.api import MealieAuthError, MealieForbiddenError
 
 from .conftest import ENTRY_ID, MEALIE_URL
 
@@ -101,14 +101,15 @@ async def test_forbidden_endpoint_does_not_start_reauth(
     hass_ws_client: WebSocketGenerator,
 ):
     setup_integration.runtime_data.client.shopping = AsyncMock(
-        side_effect=MealieAuthError("no", status=403)
+        side_effect=MealieForbiddenError("no", status=403)
     )
     client = await hass_ws_client()
 
     response = await _call(client, {"type": "mealie_atelier/shopping", "entry_id": ENTRY_ID})
     await hass.async_block_till_done()
 
-    assert response["error"]["code"] == "mealie_auth"
+    assert response["error"]["code"] == "mealie_forbidden"
+    assert response["error"]["translation_key"] == "mealie_forbidden"
     assert not _reauth_flows(hass)
     status = await _call(client, {"type": "mealie_atelier/status"})
     assert status["result"]["entries"][0]["connected"] is True
@@ -172,3 +173,43 @@ async def test_failed_store_load_leaves_no_token_check_armed(
     await hass.async_block_till_done()
 
     assert armed == []
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "call"),
+    [
+        ("post", "/api/units", lambda c: c.request("POST", "/api/units", data={"name": "EL"})),
+        ("post", "/api/foods", lambda c: c.request("POST", "/api/foods", data={"name": "Mehl"})),
+        (
+            "put",
+            "/api/foods/f1",
+            lambda c: c.request("PUT", "/api/foods/f1", data={"name": "Mehl"}),
+        ),
+    ],
+)
+async def test_mealie_403_is_forbidden_not_auth_and_does_not_reauth(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, aioclient_mock, method, path, call
+):
+    aioclient_mock.clear_requests()
+    getattr(aioclient_mock, method)(f"{MEALIE_URL}{path}", status=403)
+
+    with pytest.raises(MealieForbiddenError) as raised:
+        await call(setup_integration.runtime_data.client)
+    await hass.async_block_till_done()
+
+    assert raised.value.status == 403
+    assert not _reauth_flows(hass)
+
+
+async def test_mealie_401_on_create_stays_auth_and_reauths(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, aioclient_mock
+):
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(f"{MEALIE_URL}/api/units", status=401)
+
+    with pytest.raises(MealieAuthError) as raised:
+        await setup_integration.runtime_data.client.request("POST", "/api/units", data={})
+    await hass.async_block_till_done()
+
+    assert not isinstance(raised.value, MealieForbiddenError)
+    assert len(_reauth_flows(hass)) == 1

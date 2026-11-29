@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .ai_client import AiError, provider_for
 from .api import (
     MealieAuthError,
+    MealieForbiddenError,
     MealieError,
     recipe_update_changes,
     recipe_update_is_noop,
@@ -134,6 +135,8 @@ def _fail(connection, msg: dict, exc: Exception) -> None:
         code = "invalid_request"
     elif isinstance(exc, AiError):
         code = "ai_error"
+    elif isinstance(exc, MealieForbiddenError):
+        code = "mealie_forbidden"
     elif isinstance(exc, MealieAuthError):
         code = "mealie_auth"
         request_reauth(getattr(connection, "hass", None), msg.get("entry_id"), exc)

@@ -279,6 +279,9 @@
     "mealie_auth": {
       "message": "Mealie hat das API-Token abgelehnt. Erstelle in Mealie ein neues Token und melde die Integration neu an."
     },
+    "mealie_forbidden": {
+      "message": "Mealie erlaubt dem Konto hinter diesem Token das nicht. Für neue Lebensmittel und Einheiten braucht es in Mealie unter Benutzer die Berechtigung „Kann Gruppendaten, wie z. B. Lebensmittel, Einheiten, Schlagworte und Kategorien verwalten“. Alternativ legst du den Eintrag direkt in Mealie an."
+    },
     "mealie_error": {
       "message": "Mealie ist nicht erreichbar oder hat einen Fehler gemeldet. Prüfe, ob Mealie läuft. Versuche es dann erneut."
     },

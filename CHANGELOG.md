@@ -4,6 +4,10 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Fixed
+
+- A Mealie 403 (Mealie 3.30 and later refuses new foods and units for users without the organize permission) is no longer reported as a rejected token: commands answer `mealie_forbidden`, with a text that names the missing Mealie permission, and no re-authentication starts. A 401 still answers `mealie_auth` and still starts re-authentication.
+
 ### Changed
 
 - Studio commands answer a missing or unavailable entry with `entry_not_found`, `entry_reauth` or `entry_unavailable` like every other command, and `unauthorized`, `conflict` and `invalid_request` errors carry their translation key.

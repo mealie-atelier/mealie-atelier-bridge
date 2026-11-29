@@ -34,7 +34,11 @@ class MealieError(Exception):
 
 
 class MealieAuthError(MealieError):
-    """Invalid API key or insufficient Mealie permissions."""
+    """Invalid API key (HTTP 401). Setup and the config flow also treat a 403 like this."""
+
+
+class MealieForbiddenError(MealieAuthError):
+    """HTTP 403: the token is valid but its Mealie user lacks a permission such as canOrganize."""
 
 
 def safe_id(value: Any) -> str:
@@ -258,9 +262,14 @@ class MealieClient:
                     timeout=timeout,
                 ) as response,
             ):
-                if response.status in (401, 403):
+                if response.status == 403:
+                    raise MealieForbiddenError(
+                        "Mealie refused this action: the token's user lacks a permission",
+                        status=403,
+                    )
+                if response.status == 401:
                     auth_error = MealieAuthError(
-                        "Mealie refused access: verify API token and permissions",
+                        "Mealie refused access: verify API token",
                         status=response.status,
                     )
                     if self.on_auth_rejected is not None:

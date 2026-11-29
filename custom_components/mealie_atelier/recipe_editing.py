@@ -13,7 +13,14 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
-from .api import MealieAuthError, MealieClient, MealieError, safe_id, safe_slug
+from .api import (
+    MealieAuthError,
+    MealieForbiddenError,
+    MealieClient,
+    MealieError,
+    safe_id,
+    safe_slug,
+)
 from .const import CONF_EXPERIMENTAL_INGREDIENTS, DOMAIN
 from .errors import AtelierError, request_reauth, send_atelier_error, send_missing_entry
 from .models import MealieAtelierConfigEntry, get_loaded_entry
@@ -52,6 +59,8 @@ def _send_failure(connection, msg: dict, exc: Exception) -> None:
         return
     if isinstance(exc, (ValueError, ServiceValidationError)):
         code = "invalid_request"
+    elif isinstance(exc, MealieForbiddenError):
+        code = "mealie_forbidden"
     elif isinstance(exc, MealieAuthError):
         code = "mealie_auth"
         request_reauth(getattr(connection, "hass", None), msg.get("entry_id"), exc)

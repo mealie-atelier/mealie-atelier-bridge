@@ -76,6 +76,7 @@ CONTRACT_ERROR_CODES = {
     "entry_not_found",
     "invalid_request",
     "mealie_auth",
+    "mealie_forbidden",
     "mealie_error",
     "ai_error",
     "ai_not_configured",

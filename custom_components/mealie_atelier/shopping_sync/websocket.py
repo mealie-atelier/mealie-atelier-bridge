@@ -10,7 +10,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from ..api import MealieAuthError, MealieError
+from ..api import MealieAuthError, MealieForbiddenError, MealieError
 from ..const import DOMAIN
 from ..errors import request_reauth, send_missing_entry
 from ..models import get_loaded_entry
@@ -64,6 +64,10 @@ async def _handle(
         _error(connection, msg, exc.code, str(exc))
     except (ValueError, TypeError) as exc:
         _error(connection, msg, "invalid_request", str(exc))
+    except MealieForbiddenError:
+        _error(
+            connection, msg, "mealie_forbidden", "Mealie does not allow this for the token's user"
+        )
     except MealieAuthError as exc:
         request_reauth(hass, msg.get("entry_id"), exc)
         _error(connection, msg, "mealie_auth", "Mealie refused access: verify API token")

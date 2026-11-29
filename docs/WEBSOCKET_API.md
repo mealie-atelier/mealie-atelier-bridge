@@ -77,7 +77,7 @@ Every command below is registered by the Bridge and nothing else is reachable. A
 
 ## Error codes
 
-A failed command returns an error whose `code` is stable and whose message is English. Cards choose their message by code, never by message text. Many codes also carry a `translation_key` equal to the code, with a text in `strings.json`, but not every path attaches one: `ai_error`, `conflict`, `invalid_request`, `mealie_auth`, `mealie_error`, `not_configured` and `unauthorized` are sent both with and without it. A card must therefore always map an error by its `code`, never by `translation_key` or message text.
+A failed command returns an error whose `code` is stable and whose message is English. Cards choose their message by code, never by message text. Many codes also carry a `translation_key` equal to the code, with a text in `strings.json`, but not every path attaches one: `ai_error`, `conflict`, `invalid_request`, `mealie_auth`, `mealie_error`, `mealie_forbidden`, `not_configured` and `unauthorized` are sent both with and without it. A card must therefore always map an error by its `code`, never by `translation_key` or message text.
 
 | Code | When |
 | --- | --- |
@@ -92,7 +92,8 @@ A failed command returns an error whose `code` is stable and whose message is En
 | `ai_not_configured` | An AI call was made without an API key in the options. |
 | `invalid_request` | Any other invalid input. |
 | `sync_source_gone`, `sync_source_checked` | Send again was refused because the item no longer exists in Mealie or is ticked off there. The item stays under review. |
-| `mealie_auth`, `mealie_error` | Mealie refused or failed the request. |
+| `mealie_auth`, `mealie_error` | Mealie refused or failed the request. `mealie_auth` is a rejected token (HTTP 401) and starts re-authentication. |
+| `mealie_forbidden` | Mealie answered 403: the token is valid but its Mealie user lacks a permission (for example `canOrganize` for new foods and units). No re-authentication. |
 | `entry_reauth` | The addressed entry exists but Mealie rejected its token. The user must re-authenticate in Settings, Devices & services. Without `entry_id` this is reported when exactly one entry exists. |
 | `entry_unavailable` | The addressed entry exists but cannot reach Mealie right now and Home Assistant is retrying. Without `entry_id` this is reported when exactly one entry exists. |
 | `entry_not_found` | The given `entry_id` matches no Mealie Atelier Bridge entry (a wrong card setting). |
