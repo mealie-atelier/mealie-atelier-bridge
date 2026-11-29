@@ -19,7 +19,7 @@ You can try the cards against the public demo at https://mealie.alles-automatisc
 
 Choose one route for the Bridge.
 
-**Catalog.** The Bridge is listed in the `hacs/default` catalog, which the Home Assistant Marketplace (Home Assistant 2026.11 and newer, where HACS moved into core) and HACS both read. Search for **Mealie Atelier Bridge** on the Marketplace **Browse** tab (`/marketplace/browse`) or in HACS and choose **Install** (Marketplace) or **Download** (HACS).
+**Catalog.** The Bridge is listed in the `hacs/default` catalog, which the Home Assistant Marketplace (Home Assistant 2026.11 and newer, where HACS moved into core) and HACS both read. Search for **Mealie Atelier Bridge** under **Settings → Marketplace** on the **Browse** tab (`/marketplace/browse`) or in HACS and choose **Install** (Marketplace) or **Download** (HACS).
 
 Manual installation also works: download the source zip of the [latest release](https://github.com/mealie-atelier/mealie-atelier-bridge/releases/latest), unpack it and copy the `custom_components/mealie_atelier` folder into the `custom_components` folder of your Home Assistant configuration. For the cards, see the manual resource step under "Verify with a card" below.
 
