@@ -382,7 +382,7 @@ async def test_shopping_add_succeeds_when_sync_notification_fails(
     )
 
     assert response["success"]
-    assert response["result"] == {"id": "new"}
+    assert response["result"] == {"id": "new", "parsed": False}
 
 
 async def test_shopping_add_schedules_the_debounced_run(
@@ -411,6 +411,36 @@ async def test_shopping_add_schedules_the_debounced_run(
 
     sync = setup_integration.runtime_data.sync
     assert sync.rule_status(sync.rules[rule["id"]])["next_run_at"] is not None
+
+
+async def test_parsed_shopping_add_still_notifies_the_sync_once(
+    hass: HomeAssistant,
+    admin,
+    setup_integration: MockConfigEntry,
+    mock_mealie: AiohttpClientMocker,
+):
+    case = json.loads((Path(__file__).parent / "fixtures" / "parser_cases.json").read_text())[
+        "cases"
+    ][0]
+    mock_mealie.post(f"{MEALIE_URL}/api/parser/ingredient", json=case["response"], headers=JSON)
+    mock_mealie.post(
+        f"{MEALIE_URL}/api/households/shopping/items", json={"createdItems": []}, headers=JSON
+    )
+    calls: list[tuple] = []
+    setup_integration.runtime_data.sync.notify_source_changed = lambda *a, **k: calls.append(a)
+
+    response = await send(
+        admin,
+        {
+            "type": "mealie_atelier/mutate",
+            "action": "shopping_add",
+            "payload": {"list_id": WEEKLY, "note": "2 EL sugar", "parse": True},
+        },
+    )
+
+    assert response["success"]
+    assert response["result"] == {"createdItems": [], "parsed": True}
+    assert calls == [(WEEKLY,)]
 
 
 @pytest.mark.parametrize("name", ["strings.json", "translations/en.json", "translations/de.json"])

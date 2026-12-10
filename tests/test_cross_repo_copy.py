@@ -217,3 +217,14 @@ def test_neuter_token_is_not_flagged() -> None:
         "Gültiges Token gespeichert",
     ):
         assert not masculine_token(text), text
+
+
+PARSER_FIXTURE = CARDS / "web" / "test" / "fixtures" / "parser-cases.json"
+
+
+@pytest.mark.skipif(
+    not PARSER_FIXTURE.is_file(), reason="cards repository not found next to the Bridge"
+)
+def test_parser_fixture_is_identical_in_both_repositories() -> None:
+    mine = ROOT / "tests" / "fixtures" / "parser_cases.json"
+    assert mine.read_bytes() == PARSER_FIXTURE.read_bytes()

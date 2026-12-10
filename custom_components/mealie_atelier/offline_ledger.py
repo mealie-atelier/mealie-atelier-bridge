@@ -161,6 +161,7 @@ def validate_operation(operation: Any) -> dict[str, Any]:
             or not 0 < len(note.strip()) <= 250
         ):
             raise _invalid("Add needs an existing list and note")
+        # Queued adds never parse: `parse` is dropped here, the text goes out as typed.
         clean = {"list_id": payload["list_id"], "note": note}
     return {"id": operation["id"], "action": action, "payload": copy.deepcopy(clean)}
 

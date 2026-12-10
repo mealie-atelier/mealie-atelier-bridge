@@ -923,3 +923,19 @@ async def test_the_quantity_the_user_saw_still_strips_the_amount_of_a_rename(led
     }
     op = update(name="Soja", expected_name="2 Milch", expected_quantity=2)
     assert (await ledger.process(op))["ok"]
+
+
+def test_queued_add_drops_the_parse_flag() -> None:
+    operation = add()
+    operation["payload"]["parse"] = True
+    assert validate_operation(operation)["payload"] == {"list_id": "list-1", "note": "Milk"}
+
+
+async def test_replayed_add_never_parses(ledger, client) -> None:
+    client.mutate.return_value = {"id": "new"}
+    operation = add(note="2 EL sugar")
+    operation["payload"]["parse"] = True
+    await ledger.process(operation)
+    client.mutate.assert_awaited_once_with(
+        "shopping_add", {"list_id": "list-1", "note": "2 EL sugar"}
+    )

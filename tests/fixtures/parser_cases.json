@@ -1,0 +1,726 @@
+{
+  "_comment": "Shared by mealie-atelier-bridge tests/fixtures/parser_cases.json and mealie-atelier-cards web/test/fixtures/parser-cases.json. Both copies must stay byte for byte identical. Responses follow POST /api/parser/ingredient of Mealie 3.x (parser nlp), trimmed; most come from a real Mealie 3.31 rig.",
+  "parser": "nlp",
+  "threshold": 0.98,
+  "cases": [
+    {
+      "name": "food and unit known",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": 0.989809,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": {
+        "foodId": "e0c098d4-9f78-457b-bcee-e6c945791450",
+        "unitId": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+        "quantity": 2.0,
+        "note": "",
+        "labelId": null
+      }
+    },
+    {
+      "name": "remainder stays as note",
+      "input": "2 EL sugar, sifted",
+      "response": {
+        "input": "2 EL sugar, sifted",
+        "confidence": {
+          "average": 0.996498,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "sifted",
+          "display": "2 EL sugar, sifted",
+          "originalText": "2 EL sugar, sifted"
+        }
+      },
+      "expected": {
+        "foodId": "e0c098d4-9f78-457b-bcee-e6c945791450",
+        "unitId": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+        "quantity": 2.0,
+        "note": "sifted",
+        "labelId": null
+      }
+    },
+    {
+      "name": "no unit is fine",
+      "input": "3 limes",
+      "response": {
+        "input": "3 limes",
+        "confidence": {
+          "average": 0.9992585,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.0,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 3.0,
+          "unit": null,
+          "food": {
+            "id": "80d2f5c1-2b3c-4440-9786-c7492e247e91",
+            "name": "lime",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "3 limes",
+          "originalText": "3 limes"
+        }
+      },
+      "expected": {
+        "foodId": "80d2f5c1-2b3c-4440-9786-c7492e247e91",
+        "unitId": null,
+        "quantity": 3.0,
+        "note": "",
+        "labelId": null
+      }
+    },
+    {
+      "name": "food alone with quantity 0",
+      "input": "penne",
+      "response": {
+        "input": "penne",
+        "confidence": {
+          "average": 0.991983,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.0,
+          "quantity": 0.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 0.0,
+          "unit": null,
+          "food": {
+            "id": "dd4637bd-16c0-4249-bc52-6181690e66c4",
+            "name": "Penne",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "penne",
+          "originalText": "penne"
+        }
+      },
+      "expected": {
+        "foodId": "dd4637bd-16c0-4249-bc52-6181690e66c4",
+        "unitId": null,
+        "quantity": 0,
+        "note": "",
+        "labelId": null
+      }
+    },
+    {
+      "name": "null quantity counts as 0",
+      "input": "penne",
+      "response": {
+        "input": "penne",
+        "confidence": {
+          "average": 0.991983,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.0,
+          "quantity": 0.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": null,
+          "unit": null,
+          "food": {
+            "id": "dd4637bd-16c0-4249-bc52-6181690e66c4",
+            "name": "Penne",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "penne",
+          "originalText": "penne"
+        }
+      },
+      "expected": {
+        "foodId": "dd4637bd-16c0-4249-bc52-6181690e66c4",
+        "unitId": null,
+        "quantity": 0,
+        "note": "",
+        "labelId": null
+      }
+    },
+    {
+      "name": "food label is carried",
+      "input": "400 Tomaten",
+      "response": {
+        "input": "400 Tomaten",
+        "confidence": {
+          "average": 0.9971,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.0,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 400.0,
+          "unit": null,
+          "food": {
+            "id": "6f1c2b0e-4d7a-4c55-9a51-0c9b8f2d7e11",
+            "name": "Tomate",
+            "pluralName": null,
+            "labelId": "9b0e5a3c-2f4d-4e8a-b1c6-7d2e3f4a5b6c"
+          },
+          "note": "",
+          "display": "400 Tomaten",
+          "originalText": "400 Tomaten"
+        }
+      },
+      "expected": {
+        "foodId": "6f1c2b0e-4d7a-4c55-9a51-0c9b8f2d7e11",
+        "unitId": null,
+        "quantity": 400.0,
+        "note": "",
+        "labelId": "9b0e5a3c-2f4d-4e8a-b1c6-7d2e3f4a5b6c"
+      }
+    },
+    {
+      "name": "average exactly at the threshold",
+      "input": "1 Prise salt",
+      "response": {
+        "input": "1 Prise salt",
+        "confidence": {
+          "average": 0.98,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 1.0,
+          "unit": {
+            "id": "3da17307-f1fe-44b3-a142-ac4969808f56",
+            "name": "Prise",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "c74ce81b-3cee-4d92-9cd5-07c73ad887f7",
+            "name": "salt",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "1 Prise salt",
+          "originalText": "1 Prise salt"
+        }
+      },
+      "expected": {
+        "foodId": "c74ce81b-3cee-4d92-9cd5-07c73ad887f7",
+        "unitId": "3da17307-f1fe-44b3-a142-ac4969808f56",
+        "quantity": 1.0,
+        "note": "",
+        "labelId": null
+      }
+    },
+    {
+      "name": "average below the threshold",
+      "input": "1 Prise salt",
+      "response": {
+        "input": "1 Prise salt",
+        "confidence": {
+          "average": 0.9789096666666667,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 1.0,
+          "unit": {
+            "id": "3da17307-f1fe-44b3-a142-ac4969808f56",
+            "name": "Prise",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "c74ce81b-3cee-4d92-9cd5-07c73ad887f7",
+            "name": "salt",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "1 Prise salt",
+          "originalText": "1 Prise salt"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "unit recognised but not in Mealie",
+      "input": "250 g penne",
+      "response": {
+        "input": "250 g penne",
+        "confidence": {
+          "average": 0.9998553333333332,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 250.0,
+          "unit": {
+            "id": null,
+            "name": "gram"
+          },
+          "food": {
+            "id": "dd4637bd-16c0-4249-bc52-6181690e66c4",
+            "name": "Penne",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "250 g penne",
+          "originalText": "250 g penne"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "food recognised but not in Mealie",
+      "input": "3 Bananen",
+      "response": {
+        "input": "3 Bananen",
+        "confidence": {
+          "average": 0.9971829999999999,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.0,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 3.0,
+          "unit": null,
+          "food": {
+            "id": null,
+            "name": "Bananen"
+          },
+          "note": "",
+          "display": "3 Bananen",
+          "originalText": "3 Bananen"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "remainder swallowed into an unknown food",
+      "input": "250 g Nudeln die guten",
+      "response": {
+        "input": "250 g Nudeln die guten",
+        "confidence": {
+          "average": 0.9997590000000001,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 250.0,
+          "unit": {
+            "id": null,
+            "name": "gram"
+          },
+          "food": {
+            "id": null,
+            "name": "Nudeln die guten"
+          },
+          "note": "",
+          "display": "250 g Nudeln die guten",
+          "originalText": "250 g Nudeln die guten"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "no food",
+      "input": "2 EL",
+      "response": {
+        "input": "2 EL",
+        "confidence": {
+          "average": 0.99,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.0
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": null,
+          "note": "",
+          "display": "2 EL",
+          "originalText": "2 EL"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "confidence missing",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "average null",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": null,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "average as a string",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": "0.99",
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "average as a boolean",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": true,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "quantity above the limit",
+      "input": "200000 g sugar",
+      "response": {
+        "input": "200000 g sugar",
+        "confidence": {
+          "average": 0.999,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 200000.0,
+          "unit": {
+            "id": "5be03e31-4695-4a7b-960a-4731e0de7d26",
+            "name": "g",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "200000 g sugar",
+          "originalText": "200000 g sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "negative quantity",
+      "input": "-2 EL sugar",
+      "response": {
+        "input": "-2 EL sugar",
+        "confidence": {
+          "average": 0.999,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": -2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "-2 EL sugar",
+          "originalText": "-2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "note longer than 250 characters",
+      "input": "2 EL sugar, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "response": {
+        "input": "2 EL sugar, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "confidence": {
+          "average": 0.999,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "e0c098d4-9f78-457b-bcee-e6c945791450",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "display": "2 EL sugar, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "originalText": "2 EL sugar, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "food id not an id",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": 0.999,
+          "comment": 0.0,
+          "name": null,
+          "unit": 0.99,
+          "quantity": 1.0,
+          "food": 0.99
+        },
+        "ingredient": {
+          "quantity": 2.0,
+          "unit": {
+            "id": "caf19b9c-3cfa-443d-a7b2-1b7442b1fcaa",
+            "name": "EL",
+            "pluralName": null,
+            "abbreviation": "",
+            "useAbbreviation": false,
+            "fraction": true
+          },
+          "food": {
+            "id": "../etc",
+            "name": "sugar",
+            "pluralName": null,
+            "labelId": null
+          },
+          "note": "",
+          "display": "2 EL sugar",
+          "originalText": "2 EL sugar"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "ingredient missing",
+      "input": "2 EL sugar",
+      "response": {
+        "input": "2 EL sugar",
+        "confidence": {
+          "average": 0.999
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "not an object",
+      "input": "2 EL sugar",
+      "response": [],
+      "expected": null
+    }
+  ]
+}

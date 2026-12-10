@@ -14,6 +14,7 @@ import aiohttp
 
 from .const import MAX_PAGE_SIZE, MAX_PARALLEL_REQUESTS, UPLOAD_MAX_BYTES
 from .errors import AtelierError, structured_editor_required
+from .shopping_parse import PARSE_TIMEOUT, PARSER, accept_parsed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -287,6 +288,17 @@ class MealieClient:
                 return result
         except (TimeoutError, aiohttp.ClientError) as exc:
             raise MealieError(f"Unable to reach Mealie: {type(exc).__name__}") from exc
+
+    async def parse_ingredient(self, text: str) -> Any:
+        """Ask Mealie's nlp parser (never OpenAI) to split one typed ingredient."""
+        # The outer limit also covers the wait for a free request slot.
+        async with asyncio.timeout(PARSE_TIMEOUT):
+            return await self.request(
+                "POST",
+                "/api/parser/ingredient",
+                data={"parser": PARSER, "ingredient": text},
+                timeout=aiohttp.ClientTimeout(total=PARSE_TIMEOUT),
+            )
 
     async def image(self, recipe_id: str) -> bytes | None:
         """Small images only; no redirect and no media path injection."""
@@ -730,14 +742,47 @@ class MealieClient:
                     data=legacy_body,
                 )
         if action == "shopping_add":
+            list_id = safe_id(payload.get("list_id"))
+            typed = safe_text(payload.get("note"), 250)
+            # Only the boolean true switches parsing on. A queued (offline) add never carries it.
+            parsed = None
+            if payload.get("parse") is True:
+                try:
+                    parsed = accept_parsed(await self.parse_ingredient(typed))
+                except (MealieError, TimeoutError, ValueError) as err:
+                    # Never log the item text at warning level.
+                    _LOGGER.debug("Ingredient parser unavailable (%s), adding the text", err)
+            if parsed:
+                structured = {
+                    "shoppingListId": list_id,
+                    "foodId": parsed["foodId"],
+                    "quantity": parsed["quantity"],
+                    "note": parsed["note"],
+                    "checked": False,
+                }
+                if parsed["unitId"]:
+                    structured["unitId"] = parsed["unitId"]
+                if parsed["labelId"]:
+                    structured["labelId"] = parsed["labelId"]
+                try:
+                    result = await self.request(
+                        "POST", "/api/households/shopping/items", data=structured
+                    )
+                except MealieError as err:
+                    # Mealie rejected the structured item, nothing was written: the text add is safe.
+                    if err.status not in (400, 422):
+                        raise
+                else:
+                    return {**result, "parsed": True} if isinstance(result, dict) else result
             item = {
-                "shoppingListId": safe_id(payload.get("list_id")),
-                "note": safe_text(payload.get("note"), 250),
+                "shoppingListId": list_id,
+                "note": typed,
                 # Free text has no amount. A 1 would show up as "1 <text>" in Mealie.
                 "quantity": 0,
                 "checked": False,
             }
-            return await self.request("POST", "/api/households/shopping/items", data=item)
+            result = await self.request("POST", "/api/households/shopping/items", data=item)
+            return {**result, "parsed": False} if isinstance(result, dict) else result
         if action == "mealplan_add":
             day = safe_date(payload.get("date"))
             meal = payload.get("meal_type", "dinner")
