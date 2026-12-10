@@ -17,23 +17,59 @@ from custom_components.mealie_atelier.shopping_parse import (
     PARSE_TIMEOUT,
     PARSER,
     accept_parsed,
+    normalize_typed,
 )
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "parser_cases.json").read_text())
 CASES = {case["name"]: case for case in FIXTURE["cases"]}
+CALIBRATION = FIXTURE["calibration"]
 ITEMS = "/api/households/shopping/items"
 PARSE = "/api/parser/ingredient"
 
 
 def test_fixture_constants_match_the_code() -> None:
-    assert FIXTURE["threshold"] == PARSE_THRESHOLD
+    assert FIXTURE["floor"] == PARSE_THRESHOLD
     assert FIXTURE["parser"] == PARSER
 
 
 @pytest.mark.parametrize("name", list(CASES))
 def test_accept_parsed_matches_every_fixture_case(name: str) -> None:
     case = CASES[name]
-    assert accept_parsed(case["response"]) == case["expected"]
+    assert accept_parsed(case["input"], case["response"]) == case["expected"]
+
+
+@pytest.mark.parametrize(
+    "case", CALIBRATION, ids=[f"{case['locale']}:{case['input']}" for case in CALIBRATION]
+)
+def test_accept_parsed_matches_every_real_mealie_answer(case: dict[str, Any]) -> None:
+    assert accept_parsed(case["input"], case["response"]) == case["expected"]
+
+
+def test_calibration_keeps_both_outcomes_and_the_known_traps() -> None:
+    """The real answers must keep testing both ways, and the traps that shaped the rule."""
+    by_input = {(case["locale"], case["input"]): case["expected"] for case in CALIBRATION}
+    assert sum(1 for case in CALIBRATION if case["expected"]) >= 150
+    assert sum(1 for case in CALIBRATION if not case["expected"]) >= 100
+    # Mealie maps these to a real food with high confidence; each reading would be wrong.
+    for trap in ("Eis", "Hefte", "2-3 Zwiebeln", "Milch 3,5%", "3 x 250 g Butter", "2 bis 3 Äpfel"):
+        assert by_input[("de", trap)] is None, trap
+    # Mealie drops the remainder; the rule keeps it in the note.
+    assert by_input[("de", "100 g Butter, weich")]["note"] == "weich"
+    assert by_input[("de", "1,5 kg Kartoffeln")]["quantity"] == 1.5
+    assert by_input[("en", "1 1/2 lb ground beef")]["quantity"] == 1.5
+    assert by_input[("en", "approx. 2 bananas")]["note"] == "approx."
+
+
+@pytest.mark.parametrize(
+    ("typed", "sent"),
+    [
+        ("1,5 kg Kartoffeln", "1.5 kg Kartoffeln"),
+        ("  Milch  ", "Milch"),
+        ("Milch, 1,5%", "Milch, 1.5%"),
+    ],
+)
+def test_normalize_typed_turns_decimal_commas_into_points(typed: str, sent: str) -> None:
+    assert normalize_typed(typed) == sent
 
 
 class Rig:
@@ -95,6 +131,12 @@ async def test_accepted_parse_posts_a_structured_item() -> None:
     assert result["parsed"] is True
 
 
+async def test_the_parser_gets_decimal_points() -> None:
+    rig = Rig(None)
+    await rig.add("1,5 kg Kartoffeln", parse=True)
+    assert rig.parser_calls()[0][2] == {"parser": "nlp", "ingredient": "1.5 kg Kartoffeln"}
+
+
 async def test_remainder_is_posted_as_the_note() -> None:
     rig = Rig(CASES["remainder stays as note"]["response"])
     await rig.add("2 EL sugar, sifted", parse=True)
@@ -118,7 +160,7 @@ async def test_food_label_is_carried() -> None:
 @pytest.mark.parametrize(
     ("name", "typed"),
     [
-        ("average below the threshold", "1 Prise salt"),
+        ("one part below the floor", "1 Prise salt"),
         ("unit recognised but not in Mealie", "250 g penne"),
         ("food recognised but not in Mealie", "3 Bananen"),
     ],

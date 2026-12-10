@@ -14,7 +14,7 @@ import aiohttp
 
 from .const import MAX_PAGE_SIZE, MAX_PARALLEL_REQUESTS, UPLOAD_MAX_BYTES
 from .errors import AtelierError, structured_editor_required
-from .shopping_parse import PARSE_TIMEOUT, PARSER, accept_parsed
+from .shopping_parse import PARSE_TIMEOUT, PARSER, accept_parsed, normalize_typed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -296,7 +296,7 @@ class MealieClient:
             return await self.request(
                 "POST",
                 "/api/parser/ingredient",
-                data={"parser": PARSER, "ingredient": text},
+                data={"parser": PARSER, "ingredient": normalize_typed(text)},
                 timeout=aiohttp.ClientTimeout(total=PARSE_TIMEOUT),
             )
 
@@ -748,7 +748,7 @@ class MealieClient:
             parsed = None
             if payload.get("parse") is True:
                 try:
-                    parsed = accept_parsed(await self.parse_ingredient(typed))
+                    parsed = accept_parsed(typed, await self.parse_ingredient(typed))
                 except (MealieError, TimeoutError, ValueError) as err:
                     # Never log the item text at warning level.
                     _LOGGER.debug("Ingredient parser unavailable (%s), adding the text", err)
