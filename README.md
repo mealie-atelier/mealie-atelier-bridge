@@ -16,6 +16,7 @@
 <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white">
 <a href="https://github.com/astral-sh/ruff"><img alt="Code style: Ruff" src="https://img.shields.io/badge/code%20style-ruff-D7FF64?style=flat-square"></a>
 <img alt="Languages: German and English" src="https://img.shields.io/badge/languages-DE%20%C2%B7%20EN-555?style=flat-square">
+<a href="https://www.youtube.com/watch?v=YHDY8Vc9wKk"><img alt="Setup video, 30 minutes, German" src="https://img.shields.io/badge/video-30%20min-FF0000?style=flat-square&logo=youtube&logoColor=white"></a>
 <a href="https://ko-fi.com/allesautomatisch"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?style=flat-square&logo=kofi&logoColor=white"></a>
 <a href="https://www.youtube.com/@alles-automatisch/join"><img alt="Join the YouTube channel" src="https://img.shields.io/badge/YouTube-join-FF0000?style=flat-square&logo=youtube&logoColor=white"></a>
 </p>
@@ -29,7 +30,7 @@
 
 <p align="center"><img width="900" alt="Mealie Atelier kitchen overview in a Home Assistant dashboard, light theme" src="https://raw.githubusercontent.com/mealie-atelier/mealie-atelier-cards/main/assets/screens/dashboard-light.webp"></p>
 
-<p align="center"><sub><a href="#why-a-bridge">Why a Bridge</a> · <a href="#install">Install</a> · <a href="#configuration-reference">Configuration</a> · <a href="#smart-shopping-sync">Smart Shopping Sync</a> · <a href="#security">Security</a> · <a href="#documentation">Docs</a> · <a href="#development">Development</a> · <a href="#support-the-project">Support</a></sub></p>
+<p align="center"><sub><a href="#why-a-bridge">Why a Bridge</a> · <a href="#videos">Videos</a> · <a href="#install">Install</a> · <a href="#configuration-reference">Configuration</a> · <a href="#smart-shopping-sync">Smart Shopping Sync</a> · <a href="#security">Security</a> · <a href="#documentation">Docs</a> · <a href="#development">Development</a> · <a href="#support-the-project">Support</a></sub></p>
 
 ## Why a Bridge
 
@@ -47,6 +48,17 @@ The [Atelier Cards](https://github.com/mealie-atelier/mealie-atelier-cards) can 
 | Shopping lists scaled to the servings you chose | | ✓ |
 | Servings shared across the family in a cooking session | | ✓ |
 | Cooking timers that notify after the browser closes | | ✓ |
+
+## Videos
+
+The Bridge is set up step by step in the Mealie Atelier video on the Alles Automatisch YouTube channel, together with the cards. The videos are in German; every step is also written up on the guide page below each one.
+
+<p align="center"><a href="https://www.youtube.com/watch?v=YHDY8Vc9wKk"><img width="760" alt="Video on YouTube, 30:23, German: Mealie Atelier einrichten" src="https://raw.githubusercontent.com/mealie-atelier/mealie-atelier-cards/main/assets/videos/video-atelier-setup.webp"></a><br><sub><b>The Mealie Atelier walkthrough</b> · <a href="https://www.youtube.com/watch?v=YHDY8Vc9wKk">watch on YouTube</a> · <a href="https://alles-automatisch.de/videos/mealie-atelier-home-assistant">written guide</a></sub></p>
+
+<table align="center"><tr>
+<td align="center" valign="top" width="50%"><a href="https://www.youtube.com/watch?v=pcqunIQbKbs"><img width="380" alt="Video on YouTube, 23:40, German: Mealie selbst hosten: Rezepte, Essensplan, Home Assistant" src="https://raw.githubusercontent.com/mealie-atelier/mealie-atelier-cards/main/assets/videos/video-mealie-hosting.webp"></a><br><sub><b>Mealie itself</b>: hosting it, importing recipes from a photo, the core integration · <a href="https://alles-automatisch.de/videos/mealie-rezeptverwaltung-home-assistant">written guide</a></sub></td>
+<td align="center" valign="top" width="50%"><a href="https://www.youtube.com/watch?v=rS3B3l6ugLk"><img width="380" alt="Video on YouTube, 17:39, German: HACS Erweiterungen 2026: 5 Neuheiten direkt im Marketplace" src="https://raw.githubusercontent.com/mealie-atelier/mealie-atelier-cards/main/assets/videos/video-marketplace.webp"></a><br><sub><b>The Marketplace</b>: Mealie Atelier among five new extensions, installed and started · <a href="https://alles-automatisch.de/videos/marketplace-erweiterungen-home-assistant">written guide</a></sub></td>
+</tr></table>
 
 ## Install
 
