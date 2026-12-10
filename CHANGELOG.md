@@ -4,6 +4,10 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Added
+
+- Typed shopping items sent with `parse: true` (Cards 0.14 and newer) are split into amount, unit and food by Mealie's ingredient parser (`nlp`, never OpenAI). The Bridge takes the result only when the average confidence is at least 0.98 (as in Home Assistant's Mealie integration) and the food and any unit exist in Mealie. A remainder such as "die guten" stays as the item's note and the food's label is carried over. Below the threshold, on a parser error or a timeout (4 s), or when Mealie rejects the structured item with 400 or 422, the item is added exactly as typed. Adds replayed from the offline queue never parse. Every `shopping_add` result carries `parsed` (`true` or `false`) ([mealie-atelier-cards#7](https://github.com/mealie-atelier/mealie-atelier-cards/issues/7)).
+
 ### Fixed
 
 - Offline replay: a tick on a shopping item that was deleted in Mealie meanwhile answers `shopping_item_not_found`, like an edit already did, instead of a generic Mealie 404. The cards show it as a conflict the user can discard instead of resending it on every replay.

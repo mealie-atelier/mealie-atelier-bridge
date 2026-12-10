@@ -44,6 +44,7 @@ The [Atelier Cards](https://github.com/mealie-atelier/mealie-atelier-cards) can 
 | Recipe editor with backups and restore | | ✓ |
 | Per-user write grants and read-only mode | | ✓ |
 | Offline shopping that replays safely when you are back online | | ✓ |
+| Typed shopping items such as "250 g pasta" split into amount, unit and food by Mealie's parser when it is sure | in its own to-do list | ✓ in the cards |
 | Smart Shopping Sync to a to-do list | | ✓ |
 | Shopping lists scaled to the servings you chose | | ✓ |
 | Servings shared across the family in a cooking session | | ✓ |
