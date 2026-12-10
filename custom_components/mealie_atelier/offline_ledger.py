@@ -288,6 +288,15 @@ class OfflineLedger:
         if action == "shopping_toggle":
             try:
                 current = await self._client.shopping_item(payload["item_id"])
+            except MealieError as err:
+                # Not sticky: a replay must report the same code again. A 404 is a conflict the
+                # user resolves, never a retry that holds every later edit of the queue.
+                await set_state("checking")
+                if err.status == 404:
+                    raise AtelierError(
+                        "shopping_item_not_found", "This item no longer exists in Mealie"
+                    ) from err
+                raise
             except Exception:
                 await set_state("checking")
                 raise

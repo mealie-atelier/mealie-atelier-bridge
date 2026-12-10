@@ -4,6 +4,10 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Fixed
+
+- Offline replay: a tick on a shopping item that was deleted in Mealie meanwhile answers `shopping_item_not_found`, like an edit already did, instead of a generic Mealie 404. The cards show it as a conflict the user can discard instead of resending it on every replay.
+
 ## [0.13.1] - 2026-11-29
 
 ### Fixed

@@ -282,6 +282,17 @@ async def test_update_of_a_deleted_item_reports_the_same_code_on_replay(
     assert await code_of(ledger.process(update())) == "shopping_item_not_found"
 
 
+async def test_toggle_of_a_deleted_item_reports_not_found_instead_of_blocking(
+    ledger, client, hass_storage
+):
+    # An automation that replaces a note by a parsed item deletes the id a device ticked offline.
+    client.shopping_item.side_effect = MealieError("gone", status=404)
+    assert await code_of(ledger.process(toggle())) == "shopping_item_not_found"
+    assert stored(hass_storage)[uid(1)]["state"] == "checking"
+    assert await code_of(ledger.process(toggle())) == "shopping_item_not_found"
+    client.set_shopping_item_checked.assert_not_awaited()
+
+
 async def test_update_read_and_write_failures_stay_retryable(ledger, client, hass_storage):
     client.shopping_item.side_effect = MealieError("down", status=500)
     with pytest.raises(MealieError):
