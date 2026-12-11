@@ -448,11 +448,26 @@ async def test_status_reports_permissions_of_the_calling_user(
         return (await _send(client, {"type": f"{PREFIX}status"}))["result"]["entries"][0]
 
     admin = await status(await hass_ws_client())
-    assert admin["permissions"] == {"can_read": True, "can_write": True, "can_admin": True}
+    assert admin["permissions"] == {
+        "can_read": True,
+        "can_write": True,
+        "can_admin": True,
+        "ingredient_edits_enabled": False,
+    }
     granted = await status(await hass_ws_client(hass, cook_token))
-    assert granted["permissions"] == {"can_read": True, "can_write": True, "can_admin": False}
+    assert granted["permissions"] == {
+        "can_read": True,
+        "can_write": True,
+        "can_admin": False,
+        "ingredient_edits_enabled": False,
+    }
     denied = await status(await hass_ws_client(hass, guest_token))
-    assert denied["permissions"] == {"can_read": True, "can_write": False, "can_admin": False}
+    assert denied["permissions"] == {
+        "can_read": True,
+        "can_write": False,
+        "can_admin": False,
+        "ingredient_edits_enabled": False,
+    }
     for row in (admin, granted, denied):
         assert row["can_write"] is row["permissions"]["can_write"]
         assert row["can_manage"] is row["permissions"]["can_admin"]
@@ -478,7 +493,12 @@ async def test_status_read_only_clears_every_write_permission(
 ):
     hass.config_entries.async_update_entry(setup_integration, options={CONF_READ_ONLY: True})
     row = (await _send(await hass_ws_client(), {"type": f"{PREFIX}status"}))["result"]["entries"][0]
-    assert row["permissions"] == {"can_read": True, "can_write": False, "can_admin": False}
+    assert row["permissions"] == {
+        "can_read": True,
+        "can_write": False,
+        "can_admin": False,
+        "ingredient_edits_enabled": False,
+    }
     assert row["read_only"] is True
     assert not row["can_write"]
     assert not row["can_manage"]

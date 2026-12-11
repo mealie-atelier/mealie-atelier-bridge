@@ -14,6 +14,7 @@ from pytest_homeassistant.typing import WebSocketGenerator
 from custom_components.mealie_atelier import websocket
 from custom_components.mealie_atelier.const import (
     CONF_AI_KEY,
+    CONF_EXPERIMENTAL_INGREDIENTS,
     CONF_READ_ONLY,
     CONF_WRITE_USERS,
 )
@@ -138,7 +139,12 @@ async def test_readonly_denies_all_writes_and_exposes_status(
     assert status["entry_id"] == ENTRY_ID
     assert not status["can_write"]
     assert not status["can_manage"]
-    assert status["permissions"] == {"can_read": True, "can_write": False, "can_admin": False}
+    assert status["permissions"] == {
+        "can_read": True,
+        "can_write": False,
+        "can_admin": False,
+        "ingredient_edits_enabled": False,
+    }
 
     response = await send(
         client,
@@ -318,7 +324,12 @@ async def test_write_grants_gate_mutate_and_show_in_status(
     ordinary = await hass_ws_client(hass, hass_read_only_access_token)
 
     status = (await send(ordinary, {"type": "mealie_atelier/status"}))["result"]["entries"][0]
-    assert status["permissions"] == {"can_read": True, "can_write": False, "can_admin": False}
+    assert status["permissions"] == {
+        "can_read": True,
+        "can_write": False,
+        "can_admin": False,
+        "ingredient_edits_enabled": False,
+    }
     assert status["can_write"] is False
     response = await send(
         ordinary,
@@ -531,3 +542,24 @@ async def test_studio_update_without_expected_revision_is_last_write_wins(
     assert (await send(client, update))["success"]
     state = await send(client, {"type": "mealie_atelier/studio_state"})
     assert state["result"]["revision"] == 2
+
+
+async def test_status_exposes_ingredient_edits_enabled_independent_of_admin(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    hass_read_only_access_token: str,
+):
+    entry = setup_integration
+    hass.config_entries.async_update_entry(entry, options={CONF_EXPERIMENTAL_INGREDIENTS: True})
+    admin = await hass_ws_client()
+    ordinary = await hass_ws_client(hass, hass_read_only_access_token)
+    for client in (admin, ordinary):
+        status = (await send(client, {"type": "mealie_atelier/status"}))["result"]["entries"][0]
+        assert status["permissions"]["ingredient_edits_enabled"] is True
+
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_EXPERIMENTAL_INGREDIENTS: True, CONF_READ_ONLY: True}
+    )
+    status = (await send(admin, {"type": "mealie_atelier/status"}))["result"]["entries"][0]
+    assert status["permissions"]["ingredient_edits_enabled"] is False

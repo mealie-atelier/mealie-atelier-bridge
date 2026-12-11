@@ -4,6 +4,11 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Fixed
+
+- Ingredients: after you change an ingredient, the old import text no longer shows under the new value.
+- Ingredients: a changed note is now checked after saving, just like amounts and units.
+
 ## [0.14.0] - 2026-12-10
 
 > [!IMPORTANT]

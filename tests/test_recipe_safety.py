@@ -59,3 +59,53 @@ def test_invalid_ids_and_missing_descriptions_fail_closed():
         asyncio.run(merge(RECIPE, [{"referenceId": REFERENCE, "quantity": float("nan")}], resolver))
     with pytest.raises(ValueError):
         asyncio.run(merge({"slug": "empty", "recipeIngredient": []}, [{"quantity": 5}], resolver))
+
+
+def _merge_one(row):
+    return asyncio.run(merge(RECIPE, [{"referenceId": REFERENCE, **row}], resolver))[0]
+
+
+def test_changed_row_drops_stale_original_text_and_display():
+    recipe = deepcopy(RECIPE)
+    recipe["recipeIngredient"][0]["display"] = "250 g Tomaten"
+    for row in ({"quantity": 777}, {"unit_id": "unit-2"}, {"food_id": "food-2"}, {"note": "reif"}):
+        new = asyncio.run(merge(recipe, [{"referenceId": REFERENCE, **row}], resolver))[0]
+        assert new["originalText"] is None
+        assert "display" not in new
+
+
+def test_unchanged_row_keeps_original_text_but_never_sends_display():
+    recipe = deepcopy(RECIPE)
+    recipe["recipeIngredient"][0]["display"] = "250 g Tomaten"
+    new = asyncio.run(merge(recipe, [{"referenceId": REFERENCE, "quantity": 250}], resolver))[0]
+    assert new["originalText"] == "250 g Tomaten"
+    assert "display" not in new
+
+
+def test_changed_row_without_food_and_note_keeps_its_only_text():
+    recipe = {
+        "slug": "t",
+        "recipeIngredient": [
+            {
+                "referenceId": REFERENCE,
+                "quantity": 1.0,
+                "food": None,
+                "unit": None,
+                "note": "",
+                "originalText": "eine Prise Salz",
+            }
+        ],
+    }
+    new = asyncio.run(merge(recipe, [{"referenceId": REFERENCE, "quantity": 2}], resolver))[0]
+    assert new["originalText"] == "eine Prise Salz"
+
+
+def test_verified_compares_note_and_title():
+    new = _merge_one({"note": "reif"})
+    for key, value in (("note", "andere"), ("title", "Sauce")):
+        other = deepcopy(new)
+        other[key] = value
+        assert not verified([new], {"recipeIngredient": [other]})
+    padded = deepcopy(new)
+    padded["note"] = " reif "
+    assert verified([new], {"recipeIngredient": [padded]})

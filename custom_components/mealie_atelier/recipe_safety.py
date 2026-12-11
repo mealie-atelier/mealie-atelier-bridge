@@ -73,6 +73,15 @@ def _text(v, limit):
     return v.strip()
 
 
+def _content_changed(old: dict, new: dict) -> bool:
+    return (
+        old.get("quantity") != new.get("quantity")
+        or (old.get("unit") or {}).get("id") != (new.get("unit") or {}).get("id")
+        or (old.get("food") or {}).get("id") != (new.get("food") or {}).get("id")
+        or str(old.get("note") or "").strip() != str(new.get("note") or "").strip()
+    )
+
+
 async def merge(recipe: dict, draft: list, resolver):
     if not isinstance(draft, list) or not 1 <= len(draft) <= 100:
         raise ValueError("Expected 1-100 ingredient rows")
@@ -142,6 +151,13 @@ async def merge(recipe: dict, draft: list, resolver):
             ).strip()
         ):
             raise ValueError("An unlinked ingredient needs descriptive text")
+        if ref in old and _content_changed(old[ref], row):
+            # The import text no longer describes the edited row; with no food and no note
+            # it is the only text left, so it stays.
+            if row.get("food") or str(row.get("note") or "").strip():
+                row["originalText"] = None
+        # Mealie recomputes the display text on read.
+        row.pop("display", None)
         result.append(row)
     return result
 
@@ -156,4 +172,8 @@ def verified(expected: list, actual: dict) -> bool:
         for key in ("food", "unit"):
             if (a.get(key) or {}).get("id") != (b.get(key) or {}).get("id"):
                 return False
+        if str(a.get("note") or "").strip() != str(b.get("note") or "").strip():
+            return False
+        if str(a.get("title") or "").strip() != str(b.get("title") or "").strip():
+            return False
     return True

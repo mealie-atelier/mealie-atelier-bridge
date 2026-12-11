@@ -181,7 +181,12 @@ async def ws_status(hass, connection, msg):
                 "name": entry.title,
                 "connected": not reauth_pending(hass, entry),
                 "read_only": read_only,
-                "permissions": {"can_read": True, "can_write": writer, "can_admin": admin},
+                "permissions": {
+                    "can_read": True,
+                    "can_write": writer,
+                    "can_admin": admin,
+                    "ingredient_edits_enabled": structured,
+                },
                 "features": {
                     "shopping_sync": True,
                     "structured_ingredients": structured,
