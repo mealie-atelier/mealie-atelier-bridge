@@ -4,6 +4,8 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-11
+
 ### Fixed
 
 - Ingredients: after you change an ingredient, the old import text no longer shows under the new value.
@@ -193,7 +195,8 @@ First tagged release: recipe editing with backups, Smart Shopping Sync and per-u
 - Photos: recipe photos, step images and the original-photo backup were cut off after about 64 KiB. Large photos now arrive whole.
 - Errors: four error messages were shown in English to German users. All errors are now translated.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.12.8...v0.13.0
