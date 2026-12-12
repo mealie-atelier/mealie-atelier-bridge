@@ -1,9 +1,8 @@
 #!/bin/sh
 # Local quality gate: lint, format and tests. The only GitHub workflow is validate.yml (HACS and hassfest).
 set -e
-if git diff --cached --name-only | grep -qiE '(^|/)(CLAUDE(\.local)?\.md|\.claude/|\.mcp\.json|AGENTS\.md)'; then
-  echo 'AI assistant files must not be committed.' >&2; exit 1
-fi
+hook="$(git rev-parse --git-common-dir)/hooks/pre-commit.local"
+[ ! -x "$hook" ] || "$hook"
 uv run --frozen ruff check
 uv run --frozen ruff format --check
 uv run --frozen pytest -q

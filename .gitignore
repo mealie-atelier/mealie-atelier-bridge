@@ -17,12 +17,5 @@
 .DS_Store
 **/.DS_Store
 
-# AI assistant files are never committed
-CLAUDE.md
-CLAUDE.local.md
-.claude/
-.mcp.json
-AGENTS.md
-
 # Live test rig state (tokens, generated HA config)
 tests/live/state
