@@ -4,6 +4,8 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
 ### Added
 
 - Recipes: the cards can show only your Mealie favorites, also together with a search (needs Mealie Atelier Cards 0.15.0).
@@ -203,7 +205,8 @@ First tagged release: recipe editing with backups, Smart Shopping Sync and per-u
 - Photos: recipe photos, step images and the original-photo backup were cut off after about 64 KiB. Large photos now arrive whole.
 - Errors: four error messages were shown in English to German users. All errors are now translated.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.0...v0.13.1
