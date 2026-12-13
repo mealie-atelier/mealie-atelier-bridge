@@ -192,6 +192,7 @@ async def ws_status(hass, connection, msg):
                     "structured_ingredients": structured,
                     "uploads": True,
                     "recipe_filters": True,
+                    "recipe_list_filters": True,
                     "offline_queue": True,
                     "shopping_edit": True,
                     "ai": bool(ai_key),
@@ -222,6 +223,10 @@ async def ws_status(hass, connection, msg):
         probatio.Optional("page", default=1): int,
         probatio.Optional("per_page", default=24): int,
         probatio.Optional("search", default=""): str,
+        probatio.Optional("favorites_only", default=False): bool,
+        probatio.Optional("categories", default=[]): [str],
+        probatio.Optional("tags", default=[]): [str],
+        probatio.Optional("order", default="name"): probatio.In(["name", "recent"]),
     }
 )
 @websocket_api.async_response
@@ -232,7 +237,15 @@ async def ws_recipes(hass, connection, msg):
         return
     client = entry.runtime_data.client
     try:
-        results = await client.recipes(msg["page"], msg["per_page"], msg["search"])
+        results = await client.recipes(
+            msg["page"],
+            msg["per_page"],
+            msg["search"],
+            favorites_only=msg["favorites_only"],
+            categories=msg["categories"],
+            tags=msg["tags"],
+            order=msg["order"],
+        )
         connection.send_result(msg["id"], _sign_images(hass, entry.entry_id, results))
     except (ValueError, MealieError, HomeAssistantError) as exc:
         _fail(connection, msg, exc)

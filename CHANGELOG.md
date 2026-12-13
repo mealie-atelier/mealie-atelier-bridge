@@ -4,6 +4,14 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Added
+
+- Recipes: the cards can show only your Mealie favorites, also together with a search (needs Mealie Atelier Cards 0.15.0).
+
+### Fixed
+
+- Plan a meal: sorting by newest, categories, tags and favorites in the recipe picker now work with the Bridge, not only in the web app.
+
 ## [0.14.1] - 2026-12-11
 
 ### Fixed

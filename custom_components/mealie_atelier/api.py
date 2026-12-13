@@ -20,6 +20,7 @@ _LOGGER = logging.getLogger(__name__)
 
 _RECIPE_SLUG = re.compile(r"^[\w\-]{1,150}$", re.ASCII)
 _ITEM_ID = re.compile(r"^[\w\-]{1,150}$", re.ASCII)
+_FILTER_ID = re.compile(r"^[a-zA-Z0-9_-]{1,150}$")
 _ASSET_FILENAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$", re.ASCII)
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _IMAGE_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
@@ -197,6 +198,9 @@ async def read_capped(content: aiohttp.StreamReader, limit: int) -> bytes:
 
 # The literal search reads at most this many listing pages of MAX_PAGE_SIZE recipes.
 LITERAL_SEARCH_MAX_PAGES = 50
+# Recipe list filters: organizer slugs per request and favorite ids in one Mealie queryFilter.
+MAX_FILTER_SLUGS = 10
+MAX_FAVORITE_IDS = 200
 
 
 class MealieClient:
@@ -235,7 +239,7 @@ class MealieClient:
         method: str,
         path: str,
         *,
-        params: dict | None = None,
+        params: dict | list[tuple[str, Any]] | None = None,
         data: Any = None,
         timeout: aiohttp.ClientTimeout | None = None,
     ) -> Any:
@@ -463,19 +467,43 @@ class MealieClient:
             raise MealieError("Mealie returned an unexpected account response")
         return data
 
-    async def _literal_search(self, query: str, page: int, per_page: int) -> dict:
+    @staticmethod
+    def _filter_slugs(name: str, values: Any) -> list[str]:
+        if (
+            not isinstance(values, (list, tuple))
+            or len(values) > MAX_FILTER_SLUGS
+            or not all(isinstance(v, str) and _FILTER_ID.fullmatch(v) for v in values)
+        ):
+            raise ValueError(f"Invalid {name}")
+        return list(values)
+
+    async def _favorite_filter(self) -> str | None:
+        """Mealie queryFilter limiting a listing to the user's favorites, None without any."""
+        favorites = await self.request("GET", "/api/users/self/favorites")
+        ratings = favorites.get("ratings") if isinstance(favorites, dict) else None
+        ids = dict.fromkeys(
+            rating["recipeId"]
+            for rating in (ratings if isinstance(ratings, list) else [])
+            if isinstance(rating, dict)
+            and rating.get("isFavorite") is True
+            and isinstance(rating.get("recipeId"), str)
+            and _FILTER_ID.fullmatch(rating["recipeId"])
+        )
+        if not ids:
+            return None
+        quoted = ",".join(f'"{recipe_id}"' for recipe_id in list(ids)[:MAX_FAVORITE_IDS])
+        return f"id IN [{quoted}]"
+
+    async def _literal_search(
+        self, query: str, page: int, per_page: int, filters: list[tuple[str, Any]]
+    ) -> dict:
         needle = query.casefold()
         matches: list[dict] = []
         for source_page in range(1, LITERAL_SEARCH_MAX_PAGES + 1):
             result = await self.request(
                 "GET",
                 "/api/recipes",
-                params={
-                    "page": source_page,
-                    "perPage": MAX_PAGE_SIZE,
-                    "orderBy": "name",
-                    "orderDirection": "asc",
-                },
+                params=[("page", source_page), ("perPage", MAX_PAGE_SIZE), *filters],
             )
             if not isinstance(result, dict):
                 raise MealieError("Unexpected recipe listing")
@@ -502,23 +530,48 @@ class MealieClient:
             "items": matches[start : start + per_page],
         }
 
-    async def recipes(self, page: int = 1, per_page: int = 24, search: str = "") -> dict:
+    async def recipes(
+        self,
+        page: int = 1,
+        per_page: int = 24,
+        search: str = "",
+        *,
+        favorites_only: bool = False,
+        categories: list[str] | None = None,
+        tags: list[str] | None = None,
+        order: str = "name",
+    ) -> dict:
         page = max(1, min(10000, int(page)))
         per_page = max(1, min(MAX_PAGE_SIZE, int(per_page)))
-        params: dict[str, Any] = {
-            "page": page,
-            "perPage": per_page,
-            "orderBy": "name",
-            "orderDirection": "asc",
-        }
+        if order not in ("name", "recent"):
+            raise ValueError("Invalid order")
+        # Sort, organizer and favorite filters shared by every listing call of this request.
+        filters: list[tuple[str, Any]] = [
+            ("orderBy", "updatedAt" if order == "recent" else "name"),
+            ("orderDirection", "desc" if order == "recent" else "asc"),
+        ]
+        for name, key, values in (
+            ("categories", "requireAllCategories", categories),
+            ("tags", "requireAllTags", tags),
+        ):
+            slugs = self._filter_slugs(name, values or [])
+            if slugs:
+                filters.extend((name, slug) for slug in slugs)
+                filters.append((key, "false"))
+        if favorites_only:
+            favorite_filter = await self._favorite_filter()
+            if favorite_filter is None:
+                return {"page": 1, "per_page": per_page, "total": 0, "total_pages": 0, "items": []}
+            filters.append(("queryFilter", favorite_filter))
         query = search.strip()[:100]
         if query and not any(char.isalnum() for char in query):
             # Mealie turns every punctuation character into a space and splits on it, so a query
             # without letters or digits (for example "%") has no tokens and lists every recipe.
             # A query with letters is safe: "a_b" or "<b>x</b>" become plain tokens.
-            return await self._literal_search(query, page, per_page)
+            return await self._literal_search(query, page, per_page, filters)
+        params: list[tuple[str, Any]] = [("page", page), ("perPage", per_page), *filters]
         if query:
-            params["search"] = query
+            params.append(("search", query))
         result = await self.request("GET", "/api/recipes", params=params)
         if not isinstance(result, dict):
             raise MealieError("Unexpected recipe listing")

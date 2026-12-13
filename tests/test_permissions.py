@@ -477,6 +477,7 @@ async def test_status_reports_permissions_of_the_calling_user(
             "structured_ingredients",
             "uploads",
             "recipe_filters",
+            "recipe_list_filters",
             "offline_queue",
             "shopping_edit",
             "ai",
@@ -485,6 +486,7 @@ async def test_status_reports_permissions_of_the_calling_user(
             "recipe_scale",
             "session_servings",
         }
+        assert row["features"]["recipe_list_filters"] is True
         assert row["limits"] == {"upload_max_bytes": 10485760, "upload_chunk_bytes": 262144}
 
 

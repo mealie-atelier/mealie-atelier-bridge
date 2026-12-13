@@ -457,7 +457,7 @@ async def test_recipe_search_with_characters_mealie_ignores_is_matched_literally
     class Client(MealieClient):
         async def request(self, method, path, **kwargs):
             asked.append(kwargs["params"])
-            assert "search" not in kwargs["params"], "Mealie would list every recipe"
+            assert "search" not in dict(kwargs["params"]), "Mealie would list every recipe"
             return {"items": recipes, "total_pages": 1}
 
     client = Client(object(), "http://mealie.test:9000", "token")
@@ -480,7 +480,7 @@ async def test_recipe_search_with_letters_goes_to_mealie_unchanged():
 
     class Client(MealieClient):
         async def request(self, method, path, **kwargs):
-            asked.append(kwargs["params"].get("search"))
+            asked.append(dict(kwargs["params"]).get("search"))
             return {"items": [], "total_pages": 1}
 
     client = Client(object(), "http://mealie.test:9000", "token")
@@ -495,7 +495,7 @@ async def test_literal_recipe_search_logs_when_it_stops_at_the_page_cap(caplog):
 
     class Client(MealieClient):
         async def request(self, method, path, **kwargs):
-            pages.append(kwargs["params"]["page"])
+            pages.append(dict(kwargs["params"])["page"])
             return {"items": [{"name": "Salat%"}], "total_pages": 500}
 
     client = Client(object(), "http://mealie.test:9000", "token")
