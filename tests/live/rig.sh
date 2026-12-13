@@ -11,8 +11,8 @@ set -euo pipefail
 umask 077 # tokens and generated config stay private from the first write
 cd "$(dirname "$0")"
 STATE=state
-MEALIE="http://localhost:${MEALIE_PORT:-19925}"
-HA="http://localhost:${HA_PORT:-18123}"
+MEALIE="http://127.0.0.1:${MEALIE_PORT:-19925}"
+HA="http://127.0.0.1:${HA_PORT:-18123}"
 CATALOG="${CATALOG:-../../../mealie-atelier-cards/demo/data/recipes.json}"
 LANGUAGE="${SEED_LANGUAGE:-de}"
 # Pin file and project so exported COMPOSE_FILE or COMPOSE_PROJECT_NAME never redirect the rig.

@@ -16,7 +16,7 @@ from pathlib import Path
 from ha_ws import HaSocket, read_token
 
 HERE = Path(__file__).parent
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:18123"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:18123"
 TOKEN = sys.argv[2] if len(sys.argv) > 2 else str(HERE / "state" / "ha-token")
 
 

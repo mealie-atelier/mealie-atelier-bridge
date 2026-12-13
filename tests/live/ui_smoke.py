@@ -18,7 +18,7 @@ from ha_ws import HaSocket, read_token
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).parent
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:18123").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:18123").rstrip("/")
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "state" / "screens"
 RESOURCE = "/local/community/mealie-atelier-cards/mealie-atelier-cards.js"
 DASHBOARD = "atelier-live"

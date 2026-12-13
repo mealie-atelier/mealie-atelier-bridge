@@ -31,7 +31,7 @@ Fictional demo recipes only; never point these scripts at a real household insta
   once) and links each step to its ingredients with stable reference ids. Rows without a part stay
   note-only. That makes the servings scaler, scaled shopping list amounts and the step ingredients in
   cooking mode testable against real Mealie data; a catalog without the fields seeds note-only rows.
-- Ad-hoc commands: `python3 tests/live/ha_ws.py http://localhost:18123 tests/live/state/ha-token '{"type": "mealie_atelier/status"}'`.
+- Ad-hoc commands: `python3 tests/live/ha_ws.py http://127.0.0.1:18123 tests/live/state/ha-token '{"type": "mealie_atelier/status"}'`.
 - Version matrix: `HA_IMAGE=ghcr.io/home-assistant/home-assistant:stable` or
   `MEALIE_IMAGE=ghcr.io/mealie-recipes/mealie:v2.8.0 ./rig.sh up`.
 - Tokens and the HA config live in `state/` (git-ignored, private to your user). Both ports listen on

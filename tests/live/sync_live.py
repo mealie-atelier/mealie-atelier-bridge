@@ -21,8 +21,8 @@ from ha_ws import HaSocket, read_token
 from smoke import Smoke
 
 HERE = Path(__file__).parent
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:18123"
-MEALIE = sys.argv[2] if len(sys.argv) > 2 else "http://localhost:19925"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:18123"
+MEALIE = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:19925"
 TODO = os.environ.get("SYNC_TODO", "todo.shopping_list")
 PREFIX = "Live sync"
 
