@@ -9,7 +9,7 @@ Every command below is registered by the Bridge and nothing else is reachable. A
 | Command | Purpose | Access |
 | --- | --- | --- |
 | `mealie_atelier/status` | Loaded entries, permissions, limits and features. | read |
-| `mealie_atelier/recipes` | Page and search of recipes. | read |
+| `mealie_atelier/recipes` | Page and search of recipes. Optional filters: `favorites_only`, `categories` and `tags` (up to 10 slugs each), `order` (`name` or `recent`). | read |
 | `mealie_atelier/recipe` | One recipe by slug. | read |
 | `mealie_atelier/recipe_backups` | List the backups kept for a recipe. Each entry carries `ingredient_count` and `step_count` (null for old backups); cards build the localized summary from them. `summary` is an English fallback only. | read |
 | `mealie_atelier/recipe_restore` | Restore a recipe from one of its backups. | admin |
