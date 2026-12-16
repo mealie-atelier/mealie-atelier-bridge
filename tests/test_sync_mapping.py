@@ -176,3 +176,128 @@ def test_merge_never_happens_under_plain_skip_exact():
         ("b", mealie_item("b", food=POTATOES, unit=GRAM, quantity=200)),
     ]
     assert [line["action"] for line in plan(entries)] == ["send", "send"]
+
+
+def in_description(item, *, de=False, description=True, **extra):
+    return map_item(
+        item,
+        decimal_comma=de,
+        supports_description=description,
+        quantity_in_description=True,
+        **extra,
+    )
+
+
+def test_quantity_stays_in_title_by_default():
+    item = mealie_item("1", food=POTATOES, unit=GRAM, quantity=300)
+    assert map_item(item, decimal_comma=False, supports_description=True)["title"] == (
+        "300 g Kartoffeln"
+    )
+
+
+def test_quantity_in_description_moves_amount_and_keeps_the_note():
+    item = mealie_item("1", food=food("Ricotta"), unit=GRAM, quantity=250, note="Farfalle")
+    assert in_description(item) == {"title": "Ricotta", "description": "250 g, Farfalle"}
+    item = mealie_item("1", food=food("Ricotta"), unit=GRAM, quantity=250)
+    assert in_description(item) == {"title": "Ricotta", "description": "250 g"}
+
+
+def test_quantity_in_description_uses_plural_name_decimal_comma_and_fractions():
+    item = mealie_item("1", food=EGG, quantity=2)
+    assert in_description(item) == {"title": "Eggs", "description": "2"}
+    item = mealie_item("1", food=POTATOES, unit=GRAM, quantity=1.5)
+    assert in_description(item, de=True)["description"] == "1,5 g"
+    item = mealie_item("1", food=food("Milk"), unit=CUP, quantity=1.5)
+    assert in_description(item) == {"title": "Milk", "description": "1 1/2 cups"}
+
+
+def test_quantity_in_description_note_only_item_and_no_amount():
+    item = mealie_item("1", note="Backpapier", quantity=3)
+    assert in_description(item) == {"title": "Backpapier", "description": "3"}
+    item = mealie_item("1", note="Backpapier", quantity=None)
+    assert in_description(item) == {"title": "Backpapier", "description": None}
+    item = mealie_item("1", food=POTATOES, quantity=None, note="mehlig")
+    assert in_description(item) == {"title": "Kartoffeln", "description": "mehlig"}
+
+
+def test_quantity_in_description_falls_back_without_description_support():
+    item = mealie_item("1", food=POTATOES, unit=GRAM, quantity=300, note="mehlig")
+    assert in_description(item, description=False) == {
+        "title": "300 g Kartoffeln (mehlig)",
+        "description": None,
+    }
+
+
+def test_quantity_in_description_leaves_display_only_items_alone():
+    item = mealie_item("1", quantity=2, display="2 Dosen Tomaten")
+    assert in_description(item) == {"title": "2 Dosen Tomaten", "description": None}
+
+
+def test_quantity_in_description_is_capped():
+    item = mealie_item("1", food=POTATOES, unit=GRAM, quantity=1, note="x" * 2000)
+    assert len(in_description(item)["description"]) == 1000
+
+
+def plan_in_description(entries, policy="skip_exact", destination=None):
+    return plan_batch(
+        entries,
+        policy=policy,
+        decimal_comma=False,
+        supports_description=True,
+        quantity_in_description=True,
+        destination_open=destination or {},
+        in_flight={},
+    )
+
+
+def test_merge_recomputes_the_description_with_the_merged_total():
+    entries = [
+        ("a", mealie_item("a", food=POTATOES, unit=GRAM, quantity=300)),
+        ("b", mealie_item("b", food=POTATOES, unit=GRAM, quantity=200)),
+    ]
+    lead = plan_in_description(entries, policy="skip_exact_merge_same_unit")[0]
+    assert (lead["title"], lead["description"]) == ("Kartoffeln", "500 g")
+    # Same for the default placement: the description now follows the merge as well.
+    entries[0][1]["note"] = "mehlig"
+    entries[1][1]["note"] = "mehlig"
+    lines = plan(entries, policy="skip_exact_merge_same_unit")
+    assert (lines[0]["title"], lines[0]["description"]) == ("500 g Kartoffeln", "mehlig")
+
+
+def test_in_batch_duplicate_appends_its_amount_to_the_lead():
+    entries = [
+        ("a", mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250)),
+        ("b", mealie_item("b", food=food("Ricotta"), unit=PIECE, quantity=1)),
+    ]
+    lines = plan_in_description(entries)
+    assert [line["action"] for line in lines] == ["send", "skip_duplicate"]
+    assert lines[0]["description"] == "250 g + 1 piece"
+    assert lines[1]["merged_into"] == "a"
+
+
+def test_in_batch_duplicate_append_stays_within_the_limit():
+    entries = [
+        ("a", mealie_item("a", food=food("Ricotta"), quantity=1, note="x" * 990)),
+        ("b", mealie_item("b", food=food("Ricotta"), quantity=2, note="y" * 990)),
+    ]
+    description = plan_in_description(entries)[0]["description"]
+    assert len(description) <= 1000
+    assert description.endswith("…")
+
+
+def test_duplicate_of_an_open_destination_item_appends_nothing():
+    entries = [("a", mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250))]
+    lines = plan_in_description(entries, destination={"ricotta": "uid-1"})
+    assert lines[0]["action"] == "skip_duplicate"
+    assert lines[0]["duplicate_of"] == "uid-1"
+
+
+def test_validate_draft_accepts_and_defaults_quantity_in_description():
+    from custom_components.mealie_atelier.shopping_sync.model import validate_draft
+
+    base = {"source_list_id": "list-1", "destination_entity_id": "todo.einkauf"}
+    assert validate_draft(base)["quantity_in_description"] is False
+    assert validate_draft({**base, "quantity_in_description": True})["quantity_in_description"]
+    for bad in ("yes", 1, None):
+        with pytest.raises(ValueError, match="quantity_in_description"):
+            validate_draft({**base, "quantity_in_description": bad})

@@ -85,6 +85,7 @@ def validate_draft(draft: Any) -> dict[str, Any]:
         "debounce_seconds",
         "poll_interval_seconds",
         "duplicate_policy",
+        "quantity_in_description",
     }
     if unknown := set(draft) - allowed:
         raise ValueError(f"Unknown rule fields: {', '.join(sorted(unknown))}"[:200])
@@ -103,6 +104,9 @@ def validate_draft(draft: Any) -> dict[str, Any]:
     policy = draft.get("duplicate_policy", "skip_exact")
     if policy not in DUPLICATE_POLICIES:
         raise ValueError("Unknown duplicate_policy")
+    in_description = draft.get("quantity_in_description", False)
+    if not isinstance(in_description, bool):
+        raise ValueError("quantity_in_description must be a boolean")
     triggers = draft.get("triggers", {})
     if not isinstance(triggers, dict) or set(triggers) - {"after_atelier_add", "watch"}:
         raise ValueError("triggers accepts after_atelier_add and watch")
@@ -123,6 +127,7 @@ def validate_draft(draft: Any) -> dict[str, Any]:
             draft.get("poll_interval_seconds", 120), *POLL_RANGE, "poll_interval_seconds"
         ),
         "duplicate_policy": policy,
+        "quantity_in_description": in_description,
     }
 
 

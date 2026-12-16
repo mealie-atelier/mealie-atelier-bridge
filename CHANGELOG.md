@@ -4,6 +4,10 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Added
+
+- Smart shopping sync: a new rule option sends the quantity as the item description instead of the title, so `Ricotta` with `250 g` matches the Bring! catalog and gets its icon and section. It applies only when the destination supports descriptions and is off by default. Same-name lines of one batch keep every amount in the description.
+
 ## [0.15.0] - 2026-12-13
 
 ### Added

@@ -17,6 +17,7 @@ It uses Home Assistant's generic to-do entity, so any integration whose to-do li
 ## Item mapping
 
 - The title is the food name, or the note when no food is linked, with quantity and unit in front: `2 Zitronen`, `300 g Kartoffeln`. The amount survives even when a destination has no description field.
+- With the rule option "Quantity in description", the title is only the name (`Ricotta`) and the amount goes into the description (`250 g`, with a note after it: `250 g, Farfalle`). This helps destinations such as Bring! that match their catalog by item name, so `Ricotta` gets its icon and section while `250 g Ricotta` does not. The option only applies when the destination supports descriptions, otherwise the amount stays in the title. It is off by default.
 - Decimal amounts use a comma when Home Assistant runs in German.
 - Units and wording are kept as written. Unlike measures are never merged, and free-text items are never dropped.
 - Every item is tracked by its Mealie item ID, not by its text, so renaming an item is detected as a change.
@@ -28,6 +29,8 @@ It uses Home Assistant's generic to-do entity, so any integration whose to-do li
 | Skip identical items (default) | A line whose title, amount included, matches an open destination item or another line of the batch is not sent again. Case and spacing are ignored. |
 | Skip identical items and merge matching units | Like above, and lines of the same food, note and unit in one batch are added up into one line. |
 | Send everything | Every Mealie item is sent, even if the destination already has it. |
+
+Duplicates are still found by title. With "Quantity in description", two lines of the same batch with the same name therefore become one destination item, and the amount of the skipped line is added to the description (`250 g + 1 Packung`) so no quantity is lost. Merged lines show the added-up amount in the description.
 
 ## Guarantees
 

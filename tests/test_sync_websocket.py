@@ -225,6 +225,8 @@ async def test_rule_limits_and_validation(hass: HomeAssistant, admin, mealie: Fa
         {"poll_interval_seconds": 59},
         {"mode": "mirror"},
         {"duplicate_policy": "merge_everything"},
+        {"quantity_in_description": "yes"},
+        {"quantity_in_description": 1},
         {"name": "x" * 61},
         {"triggers": {"after_atelier_add": "yes"}},
         {"source_list_id": "../lists"},
@@ -454,3 +456,23 @@ def test_every_sync_error_code_is_translated(name: str):
     assert {"sync_rule_not_found", "sync_not_activated", "sync_source_taken"} <= codes
     for code in codes:
         assert exceptions[code]["message"], code
+
+
+async def test_rule_responses_carry_quantity_in_description(admin, mealie: FakeMealie):
+    rule = await create_rule(admin)
+    assert rule["quantity_in_description"] is False
+
+    response = await send(
+        admin,
+        {
+            "type": "mealie_atelier/sync_rule_save",
+            "rule": draft(quantity_in_description=True),
+            "rule_id": rule["id"],
+        },
+    )
+    assert response["result"]["rule"]["quantity_in_description"] is True
+
+    state = await send(admin, {"type": "mealie_atelier/sync_state"})
+    assert state["result"]["rules"][0]["quantity_in_description"] is True
+    paused = await send(admin, {"type": "mealie_atelier/sync_pause", "rule_id": rule["id"]})
+    assert paused["result"]["rule"]["quantity_in_description"] is True

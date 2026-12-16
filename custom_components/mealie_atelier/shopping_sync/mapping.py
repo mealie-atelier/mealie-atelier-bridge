@@ -73,11 +73,14 @@ def map_item(
     *,
     decimal_comma: bool,
     supports_description: bool,
+    quantity_in_description: bool = False,
     quantity: float | None | bool = False,
 ) -> dict[str, Any] | None:
     """Return `{"title", "description"}` for one source item, or None when it has no text.
 
     `quantity` overrides the item's own amount (used for merged lines); `False` means no override.
+    `quantity_in_description` moves amount and unit from the title into the description, but only
+    when the destination supports descriptions; items with only display text stay unchanged.
     """
     amount = quantity_of(item) if quantity is False else quantity
     food = _food(item)
@@ -97,18 +100,27 @@ def map_item(
             return None
         return {"title": _truncate(display, TITLE_MAX), "description": None}
     unit = _unit(item)
-    parts = [
-        format_quantity(
-            amount,
-            fraction=bool(unit and unit.get("fraction")),
-            decimal_comma=decimal_comma,
+    amount_text = " ".join(
+        part
+        for part in (
+            format_quantity(
+                amount,
+                fraction=bool(unit and unit.get("fraction")),
+                decimal_comma=decimal_comma,
+            )
+            if amount is not None
+            else "",
+            unit_text(unit, amount),
         )
-        if amount is not None
-        else "",
-        unit_text(unit, amount),
-        name,
-    ]
-    title = " ".join(part for part in parts if part)
+        if part
+    )
+    if quantity_in_description and supports_description:
+        description = ", ".join(part for part in (amount_text, extra) if part)
+        return {
+            "title": _truncate(name, TITLE_MAX),
+            "description": _truncate(description, DESCRIPTION_MAX) if description else None,
+        }
+    title = " ".join(part for part in (amount_text, name) if part)
     description = None
     if extra:
         if supports_description:
@@ -177,6 +189,7 @@ def plan_batch(
     policy: str,
     decimal_comma: bool,
     supports_description: bool,
+    quantity_in_description: bool = False,
     destination_open: dict[str, str | None],
     in_flight: dict[str, str],
 ) -> list[dict[str, Any]]:
@@ -193,7 +206,10 @@ def plan_batch(
     groups: dict[tuple, dict[str, Any]] = {}
     for key, item in entries:
         mapped = map_item(
-            item, decimal_comma=decimal_comma, supports_description=supports_description
+            item,
+            decimal_comma=decimal_comma,
+            supports_description=supports_description,
+            quantity_in_description=quantity_in_description,
         )
         line = {
             "key": key,
@@ -223,9 +239,11 @@ def plan_batch(
             lead["item"],
             decimal_comma=decimal_comma,
             supports_description=supports_description,
+            quantity_in_description=quantity_in_description,
             quantity=round(lead["total"], 6),
         )
         by_key[lead["key"]]["title"] = merged["title"]
+        by_key[lead["key"]]["description"] = merged["description"]
     if policy == "none":
         return lines
     planned: dict[str, str] = {}
@@ -244,6 +262,11 @@ def plan_batch(
             line["action"] = "skip_duplicate"
             line["duplicate_of"] = lead["key"]
             line["merged_into"] = lead["key"]
+            if quantity_in_description and supports_description and line["description"]:
+                # The title is only the name here, so the skipped amount goes into the lead's
+                # description instead of being lost.
+                joined = " + ".join(filter(None, (lead["description"], line["description"])))
+                lead["description"] = _truncate(joined, DESCRIPTION_MAX)
             lead["members"].extend([line["key"], *line["members"]])
             for member in line["members"]:
                 by_key[member]["merged_into"] = lead["key"]

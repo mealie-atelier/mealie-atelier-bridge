@@ -58,6 +58,8 @@ Every command below is registered by the Bridge and nothing else is reachable. A
 | `mealie_atelier/sync_retry` | Retry failed items. | write |
 | `mealie_atelier/sync_resolve` | Dismiss or send again an item under review. | write |
 
+The `rule` of `sync_rule_save` and `sync_preview` accepts `quantity_in_description` (boolean, default `false`). When `true` and the destination supports descriptions, the title carries only the name and the amount goes into the description. Every rule returned by the sync commands includes the field; rules stored before it existed report `false`.
+
 ## Status
 
 `mealie_atelier/status` lists every loaded entry. Besides the permissions and limits, each entry carries:

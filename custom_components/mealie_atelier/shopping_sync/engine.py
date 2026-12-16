@@ -665,7 +665,7 @@ class SyncManager:
                 and er.async_get(self.hass).async_get(entity_id) is None
             )
             by_id = {item["id"]: item for item in items if isinstance(item.get("id"), str)}
-            options = self._map_options(destination)
+            options = self._map_options(destination, rule)
             self._detect_changes(rule_id, by_id, options)
             self._enqueue(rule_id, items, options)
             outcome = "destination_missing" if gone else "destination_unavailable"
@@ -675,7 +675,7 @@ class SyncManager:
         if rule["source_missing"]:
             return self._finish(rule, trigger, batch_id, "source_missing", counts)
         by_id = {item["id"]: item for item in items if isinstance(item.get("id"), str)}
-        options = self._map_options(destination)
+        options = self._map_options(destination, rule)
         destination_items = await self._destination_items(entity_id)
         if destination_items is not None:
             settled, confirmed = self._reconcile(rule_id, destination_items)
@@ -715,11 +715,12 @@ class SyncManager:
             rule, trigger, batch_id, outcome, counts, confirm=confirm, present=set(by_id)
         )
 
-    def _map_options(self, destination: dict[str, Any]) -> dict[str, bool]:
+    def _map_options(self, destination: dict[str, Any], rule: dict[str, Any]) -> dict[str, bool]:
         language = (self.hass.config.language or "en").lower()
         return {
             "decimal_comma": language.startswith("de"),
             "supports_description": destination["supports"]["description"],
+            "quantity_in_description": bool(rule.get("quantity_in_description", False)),
         }
 
     async def _source_list_is_gone(self, rule: dict[str, Any]) -> bool:
@@ -996,7 +997,8 @@ class SyncManager:
                     current_title=self._text_now(
                         current,
                         self._map_options(
-                            self.destination(self._rule(rule_id)["destination_entity_id"])
+                            self.destination(self._rule(rule_id)["destination_entity_id"]),
+                            self._rule(rule_id),
                         ),
                     ),
                 )
@@ -1258,7 +1260,8 @@ class SyncManager:
             item = await self.client.shopping_item(record["source_item_id"])
         except (MealieError, ValueError):
             return {}
-        options = self._map_options(self.destination(self._rule(rule_id)["destination_entity_id"]))
+        rule = self._rule(rule_id)
+        options = self._map_options(self.destination(rule["destination_entity_id"]), rule)
         mapped = map_item(item, **options) if not item.get("checked") else None
         if mapped is None:
             return {}
@@ -1356,6 +1359,7 @@ class SyncManager:
         options = {
             "decimal_comma": language.startswith("de"),
             "supports_description": destination["supports"]["description"],
+            "quantity_in_description": fields.get("quantity_in_description", False),
         }
         items = await self.client.shopping_items(fields["source_list_id"])
         candidates = []

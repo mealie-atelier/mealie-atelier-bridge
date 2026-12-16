@@ -22,15 +22,20 @@ from pytest_homeassistant.common import (
 )
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.mealie_atelier.const import EVENT_SYNC_FINISHED
+from custom_components.mealie_atelier.const import (
+    EVENT_SYNC_FINISHED,
+    SYNC_STORE_MINOR_VERSION,
+    SYNC_STORE_VERSION,
+)
 from custom_components.mealie_atelier.shopping_sync import SyncManager, engine
 from custom_components.mealie_atelier.shopping_sync.mapping import fingerprint
 from custom_components.mealie_atelier.shopping_sync.model import SyncError
-from custom_components.mealie_atelier.shopping_sync.store import prune
+from custom_components.mealie_atelier.shopping_sync.store import SyncStore, prune
 
 from .conftest import ENTRY_ID, MEALIE_TOKEN, MEALIE_URL
 from .sync_support import (
     PARTY,
+    WEEKLY,
     FakeMealie,
     FakeTodo,
     draft,
@@ -43,6 +48,7 @@ from .sync_support import (
 GRAM = unit("gram", abbreviation="g")
 CUP = unit("cup", plural="cups", fraction=True)
 POTATOES = food("Kartoffeln")
+PIECE = unit("piece")
 
 
 @pytest.fixture
@@ -1275,3 +1281,123 @@ async def test_reload_does_not_rearm_pending_records_of_a_paused_rule(
     reloaded = setup_integration.runtime_data.sync
 
     assert reloaded.rule_status(reloaded.rules[rule_id])["next_run_at"] is None
+
+
+async def test_quantity_in_description_is_off_by_default(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250))
+
+    await activate(sync)
+
+    assert bring.calls == ["250 g Ricotta"]
+    assert bring.descriptions == [None]
+
+
+async def test_quantity_in_description_sends_name_and_amount_separately(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250, note="Farfalle"))
+
+    await activate(sync, quantity_in_description=True)
+
+    assert bring.calls == ["Ricotta"]
+    assert bring.descriptions == ["250 g, Farfalle"]
+
+
+async def test_quantity_in_description_falls_back_without_description_support(
+    sync: SyncManager, mealie: FakeMealie, todos
+):
+    _bring, plain = todos
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250, note="Farfalle"))
+
+    await activate(sync, entity_id="todo.plain_list", quantity_in_description=True)
+
+    assert plain.calls == ["250 g Ricotta (Farfalle)"]
+    assert plain.descriptions == [None]
+
+
+async def test_quantity_in_description_uses_decimal_comma_for_german(
+    hass: HomeAssistant, sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=1.5))
+    hass.config.language = "de"
+
+    await activate(sync, quantity_in_description=True)
+
+    assert bring.calls == ["Ricotta"]
+    assert bring.descriptions == ["1,5 g"]
+
+
+async def test_quantity_in_description_merge_sends_the_merged_total(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(
+        mealie_item("a", food=POTATOES, unit=GRAM, quantity=300),
+        mealie_item("b", food=POTATOES, unit=GRAM, quantity=200),
+    )
+
+    await activate(
+        sync, duplicate_policy="skip_exact_merge_same_unit", quantity_in_description=True
+    )
+
+    assert bring.calls == ["Kartoffeln"]
+    assert bring.descriptions == ["500 g"]
+
+
+async def test_quantity_in_description_in_batch_duplicate_keeps_both_amounts(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(
+        mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250),
+        mealie_item("b", food=food("Ricotta"), unit=PIECE, quantity=1),
+    )
+
+    rule_id, result = await activate(sync, quantity_in_description=True)
+
+    assert bring.calls == ["Ricotta"]
+    assert bring.descriptions == ["250 g + 1 piece"]
+    assert result["skipped_duplicates"] == 1
+    assert states(sync, rule_id) == {"a": "sent", "b": "sent"}
+
+
+async def test_rule_stored_without_the_option_keeps_the_quantity_in_the_title(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250))
+    rule_id = await save_rule(sync)
+    del sync.rules[rule_id]["quantity_in_description"]
+
+    await sync.async_run(rule_id, "manual", confirm_first_batch=True)
+
+    assert bring.calls == ["250 g Ricotta"]
+
+
+async def test_loading_a_stored_rule_without_the_option_defaults_it_to_false(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+):
+    key = "mealie_atelier_sync_old"
+    old_rule = {"id": "r1", "source_list_id": WEEKLY, "mode": "copy"}
+    hass_storage[key] = {
+        "version": SYNC_STORE_VERSION,
+        "minor_version": SYNC_STORE_MINOR_VERSION,
+        "key": key,
+        "data": {"rules": {"r1": old_rule}, "records": {}, "audit": []},
+    }
+    store = SyncStore(hass, "old")
+
+    data = await store.async_load()
+
+    assert data["rules"]["r1"]["quantity_in_description"] is False
+
+
+async def test_preview_reflects_quantity_in_description(
+    sync: SyncManager, mealie: FakeMealie, bring: FakeTodo
+):
+    mealie.add(mealie_item("a", food=food("Ricotta"), unit=GRAM, quantity=250))
+
+    preview = await sync.async_preview(draft=draft(quantity_in_description=True))
+
+    assert preview["sample"] == {"title": "Ricotta", "description": "250 g"}
+    assert preview["lines"][0]["title"] == "Ricotta"
+    assert preview["lines"][0]["description"] == "250 g"

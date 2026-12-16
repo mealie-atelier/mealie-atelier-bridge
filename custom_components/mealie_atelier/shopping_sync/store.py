@@ -111,6 +111,9 @@ class SyncStore:
             self.data = empty()
         elif loaded is not False and _valid(loaded):
             self.data = loaded
+            for rule in self.data["rules"].values():
+                # Rules saved before this option existed keep the quantity in the title.
+                rule.setdefault("quantity_in_description", False)
         else:
             _LOGGER.warning("Shopping sync storage is unreadable; starting empty")
             await self.hass.async_add_executor_job(self._set_aside)
