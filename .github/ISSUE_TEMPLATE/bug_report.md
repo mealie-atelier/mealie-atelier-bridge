@@ -13,7 +13,7 @@ labels: bug
 
 ## Mealie Atelier version (required)
 
-<!-- For example 0.15.0. -->
+<!-- For example 0.16.0. -->
 
 ## Relevant versions (required)
 

@@ -1437,7 +1437,7 @@ wheels = [
 
 [[package]]
 name = "mealie-atelier-bridge"
-version = "0.15.0"
+version = "0.16.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]

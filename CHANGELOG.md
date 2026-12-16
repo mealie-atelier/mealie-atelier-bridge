@@ -4,9 +4,12 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-16
+
 ### Added
 
-- Smart shopping sync: a new rule option sends the quantity as the item description instead of the title, so `Ricotta` with `250 g` matches the Bring! catalog and gets its icon and section. It applies only when the destination supports descriptions and is off by default. Same-name lines of one batch keep every amount in the description.
+- Shopping sync: new rule option to send the quantity as description, so Bring! recognizes “Ricotta” and sorts it into its section.
+- Shopping sync: when two lines with the same name meet in one run, the description keeps both amounts.
 
 ## [0.15.0] - 2026-12-13
 
@@ -209,7 +212,8 @@ First tagged release: recipe editing with backups, Smart Shopping Sync and per-u
 - Photos: recipe photos, step images and the original-photo backup were cut off after about 64 KiB. Large photos now arrive whole.
 - Errors: four error messages were shown in English to German users. All errors are now translated.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/mealie-atelier/mealie-atelier-bridge/compare/v0.13.1...v0.14.0
