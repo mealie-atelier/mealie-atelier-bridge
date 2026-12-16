@@ -8,8 +8,8 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ### Added
 
-- Shopping sync: new rule option to send the quantity as description, so Bring! recognizes “Ricotta” and sorts it into its section.
-- Shopping sync: when two lines with the same name meet in one run, the description keeps both amounts.
+- Shopping sync: new rule option to send the quantity as note, so Bring! recognizes “Ricotta” and sorts it into its section.
+- Shopping sync: when two lines with the same name meet in one run, the note keeps both amounts.
 
 ## [0.15.0] - 2026-12-13
 
