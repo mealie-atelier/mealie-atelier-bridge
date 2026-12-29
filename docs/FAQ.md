@@ -10,7 +10,7 @@ Search for **Mealie Atelier Bridge** in the Home Assistant Marketplace (Home Ass
 
 ## Where are API credentials stored?
 
-The Mealie token is stored in Home Assistant config-entry data and sent from the Bridge to the configured Mealie server. Never place it in card YAML, public screenshots, logs or browser code. Review the security model in the [README](../README.md) before setup.
+The Mealie token is stored in Home Assistant config-entry data and sent from the Bridge to the configured Mealie server. Never place it in card YAML, public screenshots, logs or browser code. Review the [security model](guide/security.md) before setup.
 
 ## Who may change data?
 
@@ -42,7 +42,7 @@ No. Mealie (checked up to v3.31) has no endpoint to delete a recipe asset. Remov
 
 ## How do I uninstall it?
 
-Remove the Mealie Atelier cards from your dashboards first, because a leftover card shows **Configuration error**. Then delete the integration entry (this deletes the backups and the offline outbox), uninstall the Bridge and the cards via the Marketplace or HACS (for a manual install, remove the resource and the files by hand), and restart Home Assistant.
+Remove the Mealie Atelier cards from your dashboards first, because a leftover card shows **Configuration error**. Then delete the integration entry (this deletes the recipe backups, sync rules, pantry and family data, journal and timers; backed up cover photos stay in `mealie_atelier/backups/` until you delete them), uninstall the Bridge and the cards via the Marketplace or HACS (for a manual install, remove the resource and the files by hand), and restart Home Assistant.
 
 ## Why is a large photo cut off or refused?
 
@@ -54,3 +54,7 @@ Photos are read to the end since 0.10.0, so large photos arrive whole. Uploads a
 - [GitHub Discussions](https://github.com/orgs/mealie-atelier/discussions) for setup questions and ideas.
 - The repository's bug report template for reproducible bugs.
 - The private reporting process in [SECURITY.md](../.github/SECURITY.md) for vulnerabilities. Do not post credentials or private recipe data publicly.
+
+---
+
+Previous: [Uninstall](guide/uninstall.md) · [All chapters](../README.md#guide) · [Deutsch](guide.de.md) · Next: [WebSocket API](WEBSOCKET_API.md)

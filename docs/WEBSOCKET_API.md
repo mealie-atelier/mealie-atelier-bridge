@@ -139,3 +139,7 @@ Older cards ignore both features and keep working. A card that sends `scale` or 
 - `shopping_clear_checked` needs `expected_ids`, the IDs of the ticked items the user saw (1 to 1000). It becomes a conflict when another device ticked or unticked an item meanwhile. Items the user saw ticked that are gone are fine.
 
 Codes: `offline_conflict` (the record stays a conflict until the card discards it), `shopping_item_not_found` (an update targets an item that no longer exists; a replay reports it again) and `invalid_request` for malformed payloads. The web app server answers the same payloads and codes on `/api/bridge`.
+
+---
+
+Previous: [FAQ](FAQ.md) · [All chapters](../README.md#guide) · [Deutsch](guide.de.md)

@@ -4,6 +4,11 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 ## [Unreleased]
 
+### Changed
+
+- The README is much shorter. Configuration, security and uninstall have their own pages.
+- New German guide with everything you need, linked at the top of the README.
+
 ## [0.16.0] - 2026-12-16
 
 ### Added

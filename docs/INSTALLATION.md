@@ -57,7 +57,7 @@ Make a Mealie backup before you test recipe edits.
 
 ## 5. Verify with a card
 
-1. Make sure the Mealie Atelier Cards are installed and registered as a resource. The Marketplace and HACS do this for you on dashboards you manage in the UI. No YAML is needed for that. For a manual install, open **Settings → Dashboards → ⋮ → Resources** and add `/local/community/mealie-atelier-cards/mealie-atelier-cards.js` as a **JavaScript module**, then reload the browser page. Only if you manage Lovelace resources in YAML, add the same URL with `type: module` under `lovelace: resources:`. See the [cards README](https://github.com/mealie-atelier/mealie-atelier-cards#yaml-resource).
+1. Make sure the Mealie Atelier Cards are installed and registered as a resource. The Marketplace and HACS do this for you on dashboards you manage in the UI. No YAML is needed for that. For a manual install, open **Settings → Dashboards → ⋮ → Resources** and add `/local/community/mealie-atelier-cards/mealie-atelier-cards.js` as a **JavaScript module**, then reload the browser page. Only if you manage Lovelace resources in YAML, add the same URL with `type: module` under `lovelace: resources:`. See the [installation chapter of the cards](https://github.com/mealie-atelier/mealie-atelier-cards/blob/main/docs/guide/installation.md#yaml-resource).
 2. Edit a dashboard, choose **Add card**, switch to the **By card** tab (the cards create no entities, so **By entity** finds nothing) and search for **Mealie Atelier**.
 3. In the editor step **Connect kitchen**, pick your connection under **Your Mealie connection** if several are listed. The cards prefer the Bridge by default. You can check or change this later in the card settings under **Data connection** (**Automatic · Atelier first**).
 4. Confirm recipe search, recipe detail and cooking steps. With read-only mode off, try a small change such as ticking a shopping item.
@@ -67,7 +67,7 @@ If a card shows an error, the message names the cause (for example a rejected to
 ## Uninstall
 
 1. Remove the Mealie Atelier cards from your dashboards first. A card left behind shows **Configuration error** once its files are gone.
-2. Open **Settings → Devices & services → Mealie Atelier Bridge**, then use the menu of the entry and choose **Delete**. This also deletes the recipe backups and the offline outbox stored by the Bridge.
+2. Open **Settings → Devices & services → Mealie Atelier Bridge**, then use the menu of the entry and choose **Delete**. This also deletes the recipe backups, sync rules with waiting items, pantry and family data, the journal and the kitchen timers. Backed up cover photos stay in the folder `mealie_atelier/backups/` of your configuration: delete it by hand.
 3. Uninstall the Bridge and the cards in the Marketplace or HACS. For a manual install, remove the cards resource under **Settings → Dashboards → ⋮ → Resources** and delete the `custom_components/mealie_atelier` folder and the cards files.
 4. Restart Home Assistant.
 
@@ -76,3 +76,7 @@ If a card shows an error, the message names the cause (for example a rejected to
 - Set up the shopping sync: [Smart Shopping Sync](SMART_SHOPPING_SYNC.md).
 - Common questions: [FAQ](FAQ.md).
 - Guides in German: [Mealie Atelier](https://alles-automatisch.de/lernen/mealie-atelier), [setup](https://alles-automatisch.de/lernen/mealie-atelier-einrichten) and [troubleshooting](https://alles-automatisch.de/lernen/mealie-atelier-fehlerbehebung).
+
+---
+
+[All chapters](../README.md#guide) · [Deutsch](guide.de.md) · Next: [Configuration](guide/configuration.md)

@@ -1,4 +1,4 @@
-"""Guards the prose of the English docs against drift between files."""
+"""Guards the prose of the docs against drift between files."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = sorted((ROOT / "tests" / "live").glob("*.py"))
-DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").rglob("*.md"))]
 
 
 def test_bring_is_always_written_with_exclamation_mark() -> None:
@@ -19,13 +19,19 @@ def test_bring_is_always_written_with_exclamation_mark() -> None:
 def test_readme_table_does_not_claim_builtin_cannot_write() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "| Shopping list and meal plan writes | | " not in readme
+    german = (ROOT / "docs" / "guide.de.md").read_text(encoding="utf-8")
+    assert "| Einkaufsliste und Wochenplan ändern | | " not in german
 
 
 def test_uninstall_steps_name_bridge_and_cards_everywhere() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = readme.split("## Uninstall", 1)[1].split("## Security", 1)[0]
+    chapter = (ROOT / "docs" / "guide" / "uninstall.md").read_text(encoding="utf-8")
+    section = chapter.split("# Uninstall", 1)[1].split("\n---", 1)[0]
     assert "Bridge and the cards" in section
     assert "resource" in section
+    german = (ROOT / "docs" / "guide.de.md").read_text(encoding="utf-8")
+    section = german.split("\n## Deinstallieren\n", 1)[1].split("\n## ", 1)[0]
+    assert "Bridge und die Karten" in section
+    assert "Ressource" in section
 
 
 def test_live_scripts_write_bring_with_exclamation_mark() -> None:
@@ -108,6 +114,9 @@ def test_docs_name_the_marketplace_location_and_route() -> None:
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "Settings → Marketplace" in text, name
         assert "/marketplace/browse" in text, name
+    german = (ROOT / "docs" / "guide.de.md").read_text(encoding="utf-8")
+    assert "Einstellungen → Marketplace" in german
+    assert "/marketplace/browse" in german
 
 
 def test_websocket_doc_says_cards_localize_the_backup_summary() -> None:
@@ -121,10 +130,13 @@ def test_restart_guidance_is_conditional_for_the_marketplace() -> None:
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "usually does not" in text, name
         assert "Restart required" in text, name
+    german = (ROOT / "docs" / "guide.de.md").read_text(encoding="utf-8")
+    assert "in der Regel nicht" in german
+    assert "Neustart erforderlich" in german
 
 
 def test_manual_install_names_the_source_zip_in_both_docs() -> None:
-    for name in ("README.md", "docs/INSTALLATION.md"):
+    for name in ("README.md", "docs/INSTALLATION.md", "docs/guide.de.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "releases/latest" in text, name
     assert "unpack" in (ROOT / "docs" / "INSTALLATION.md").read_text(encoding="utf-8")

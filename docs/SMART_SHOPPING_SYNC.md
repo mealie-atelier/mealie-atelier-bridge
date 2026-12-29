@@ -11,7 +11,7 @@ It uses Home Assistant's generic to-do entity, so any integration whose to-do li
 3. Nothing syncs on its own until the first batch has been sent and confirmed. After that a rule runs after Atelier adds items to the list (recipe ingredients or typed items) and, if enabled, when a regular check of the list finds changes made elsewhere (every 2 minutes by default). Changes are collected for 30 seconds by default, so one recipe becomes one batch.
 4. **Copy** leaves Mealie unchanged. **Move** checks an item off in Mealie only after the destination accepted it, or after an identical open line was found there.
 5. If the destination rejects an item, it stays open in Mealie and shows as failed until you retry. If the destination does not answer in time, the Bridge reads the destination list before sending again; when it cannot tell whether the item arrived, the item waits for your decision instead of risking a duplicate.
-6. If an item is edited or removed in Mealie after it was sent, the rule shows a conflict. The destination is never changed or cleaned up automatically; you choose to dismiss the conflict or send the item again. Dismissing keeps the destination as it is. If a Move rule had already checked the item off in Mealie, dismissing accepts the current Mealie state and the item is not checked off again.
+6. If an item is edited in Mealie after it was sent, or removed before it is checked off, the rule shows a conflict. The destination is never changed or cleaned up automatically; you choose to dismiss the conflict or send the item again. Dismissing keeps the destination as it is. If a Move rule had already checked the item off in Mealie, dismissing accepts the current Mealie state and the item is not checked off again.
 7. Every rule can be paused, resumed and run by hand. Rules, the outbox and a short run log are stored in Home Assistant and survive restarts. Deleting a rule removes its history.
 
 ## Item mapping
@@ -26,7 +26,7 @@ It uses Home Assistant's generic to-do entity, so any integration whose to-do li
 
 | Policy | Behavior |
 |---|---|
-| Skip identical items (default) | A line whose title, amount included, matches an open destination item or another line of the batch is not sent again. Case and spacing are ignored. |
+| Skip identical items (default) | A line whose title, amount included, matches an open destination item or another line of the batch is not sent again. Case and spacing are ignored. With the amount written to the note, only the name counts: if it is already open in the destination, the new amount is not added there. |
 | Skip identical items and merge matching units | Like above, and lines of the same food, note and unit in one batch are added up into one line. |
 | Send everything | Every Mealie item is sent, even if the destination already has it. |
 
@@ -42,7 +42,7 @@ Duplicates are still found by title. With "Quantity in description", two lines o
 ## Privacy
 
 - Item text goes only to the to-do integration you picked.
-- The run log keeps time, rule, item count and outcome, never item text. Diagnostics contain only counts.
+- The run log keeps time, rule, item count and outcome, never item text. Diagnostics never contain item text.
 - Tokens and credentials are never logged.
 
 ## Tested destinations
@@ -62,3 +62,7 @@ The live test is `tests/live/sync_live.py`; it runs against disposable Mealie an
 - [Home Assistant To-do list integration](https://www.home-assistant.io/integrations/todo/)
 - [Home Assistant `todo.add_item` action](https://www.home-assistant.io/actions/todo.add_item/)
 - [Bring! integration in Home Assistant](https://www.home-assistant.io/integrations/bring)
+
+---
+
+Previous: [Configuration](guide/configuration.md) · [All chapters](../README.md#guide) · [Deutsch](guide.de.md) · Next: [Security](guide/security.md)
