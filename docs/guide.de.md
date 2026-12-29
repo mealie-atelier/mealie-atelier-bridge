@@ -178,7 +178,7 @@ Hast du eine Sicherheitslücke gefunden? Melde sie vertraulich, siehe [Sicherhei
 ## Deinstallieren
 
 1. Entferne zuerst die Mealie-Atelier-Karten aus deinen Dashboards, sonst zeigt eine übrige Karte **Konfigurationsfehler**.
-2. Lösche den Eintrag der Integration unter **Einstellungen → Geräte & Dienste**. Damit verschwinden auch die Rezept-Backups, die Sync-Regeln samt wartender Artikel, Vorrats- und Familiendaten, das Journal und die Küchentimer. Gesicherte Titelfotos bleiben im Ordner `mealie_atelier/backups/` deiner Konfiguration liegen, den löschst du von Hand.
+2. Lösche den Eintrag der Integration unter **Einstellungen → Geräte & Dienste**. Damit verschwinden auch die Rezept-Backups samt Titelfotos, die Sync-Regeln samt wartender Artikel, Vorrats- und Familiendaten, das Journal und die Küchentimer. Hast du früher einen Eintrag mit der Bridge 0.16.0 oder älter gelöscht, können dessen Titelfotos noch im Ordner `mealie_atelier/backups/` deiner Konfiguration liegen. Lösche den Ordner nur dann von Hand, wenn kein Eintrag der Bridge mehr eingerichtet ist, denn dort liegen auch die Backups eines aktuellen Eintrags.
 3. Deinstalliere die Bridge und die Karten im Marketplace oder in HACS. Hast du sie von Hand installiert, entfernst du die Ressource der Karten und löschst `custom_components/mealie_atelier` und die Kartendateien.
 4. Starte Home Assistant neu.
 
@@ -199,7 +199,7 @@ Zutaten ohne erkannte Menge (Freitext) kommen so auf die Liste, wie sie geschrie
 - **Sicherheit:** Es gibt eine feste Liste erlaubter Befehle, jeder Schreibzugriff wird auf dem Server geprüft, Diagnosedaten und Sync-Protokoll enthalten keine Artikeltexte oder Tokens.
 - **Vor deiner Bestätigung synchronisiert nichts,** jede Regel braucht zuerst den ersten Stapel.
 - **Genau einmal zustellen lässt sich nicht versprechen** für jeden To-do-Anbieter. Im Zweifel fragt die Bridge dich.
-- **Beim Entfernen der Integration** werden Rezept-Backups, Sync-Regeln, Vorrats- und Familiendaten gelöscht. Gesicherte Titelfotos bleiben in `mealie_atelier/backups/` liegen.
+- **Beim Entfernen der Integration** werden Rezept-Backups samt Titelfotos, Sync-Regeln, Vorrats- und Familiendaten gelöscht.
 - **Zusatzfunktionen brauchen einen eigenen Schlüssel:** die Nährwertsuche (USDA, kostenlos) und die KI-Hilfen (OpenAI oder Anthropic, pro Anfrage bezahlt).
 - **Ein entferntes Schrittfoto** bleibt als Datei in Mealie liegen, weil Mealie (geprüft bis v3.31) keine Rezeptdateien löschen kann.
 

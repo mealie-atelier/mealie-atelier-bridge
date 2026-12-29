@@ -8,6 +8,11 @@ All notable changes to the Mealie Atelier Bridge are documented here. The format
 
 - The README is much shorter. Configuration, security and uninstall have their own pages.
 - New German guide with everything you need, linked at the top of the README.
+- Dev: tests now use `pytest-homeassistant` (Home Assistant 2026.12.4), and `uv.lock` no longer contains `orjson`.
+
+### Fixed
+
+- Removing the integration now also deletes the backed up cover photos of that entry.
 
 ## [0.16.0] - 2026-12-16
 

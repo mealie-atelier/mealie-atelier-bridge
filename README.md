@@ -107,7 +107,7 @@ In German: [overview](https://alles-automatisch.de/lernen/mealie-atelier) and [t
 - **Security:** an allowlist of commands, every write checked on the server, no item text or tokens in diagnostics and sync log.
 - **Nothing syncs before you confirm** the first batch of a rule.
 - **Exactly-once delivery cannot be promised** for every to-do provider.
-- **Removing the integration deletes** its recipe backups, sync rules, pantry and family data. Cover photo backups [stay on disk](docs/guide/uninstall.md).
+- **Removing the integration deletes** its recipe backups including cover photos, sync rules, pantry and family data.
 - **Optional extras need your own key:** nutrition lookup (USDA, free) and the AI helpers (OpenAI or Anthropic, billed per request).
 
 ## Videos

@@ -20,7 +20,6 @@ from .api import MealieAuthError, MealieClient, MealieError
 from .config_flow import entry_title, legacy_entry_title
 from .const import (
     ALARMS_STORE_KEY,
-    BACKUP_STORE_KEY,
     CONF_API_TOKEN,
     CONF_TIMER_NOTIFY_SERVICE,
     CONF_VERIFY_SSL,
@@ -34,7 +33,6 @@ from .offline_ledger import OfflineLedger
 from .permissions import is_read_only
 from .offline_ledger import async_register_commands as async_register_offline_commands
 from .models import MealieAtelierConfigEntry, MealieAtelierData, StudioContext
-from .recipe_backups import STORE_VERSION as BACKUP_STORE_VERSION
 from .recipe_backups import RecipeBackupStore
 from .recipe_editing import async_register_commands as async_register_editing_commands
 from .studio import initial as studio_initial
@@ -199,11 +197,18 @@ async def async_unload_entry(hass: HomeAssistant, entry: MealieAtelierConfigEntr
 
 async def async_remove_entry(hass: HomeAssistant, entry: MealieAtelierConfigEntry) -> None:
     """Delete everything stored for the entry: backups, sync outbox, ledger, studio and timers."""
-    await Store(hass, BACKUP_STORE_VERSION, BACKUP_STORE_KEY.format(entry.entry_id)).async_remove()
-    # The outbox holds shopping item titles; nothing of a removed entry may stay behind.
-    await SyncStore(hass, entry.entry_id).async_remove()
-    # The ledger keeps shopping notes and item ids of queued edits.
-    await Store(hass, 1, OFFLINE_STORE_KEY.format(entry.entry_id)).async_remove()
-    # The studio store holds family names, pantry and journal, the timer store the timers.
-    await Store(hass, 1, STUDIO_STORE_KEY.format(entry.entry_id)).async_remove()
-    await Store(hass, 1, ALARMS_STORE_KEY.format(entry.entry_id)).async_remove()
+    removals = (
+        RecipeBackupStore.for_removal(hass, entry.entry_id).async_remove,
+        # The outbox holds shopping item titles; nothing of a removed entry may stay behind.
+        SyncStore(hass, entry.entry_id).async_remove,
+        # The ledger keeps shopping notes and item ids of queued edits.
+        Store(hass, 1, OFFLINE_STORE_KEY.format(entry.entry_id)).async_remove,
+        # The studio store holds family names, pantry and journal, the timer store the timers.
+        Store(hass, 1, STUDIO_STORE_KEY.format(entry.entry_id)).async_remove,
+        Store(hass, 1, ALARMS_STORE_KEY.format(entry.entry_id)).async_remove,
+    )
+    for remove in removals:
+        try:
+            await remove()
+        except Exception:  # noqa: BLE001 - one broken step must not keep the other data
+            _LOGGER.exception("Could not delete all data of a removed entry")

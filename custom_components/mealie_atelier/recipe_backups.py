@@ -57,6 +57,12 @@ FIELDS = (
 )
 
 
+def _store(hass: HomeAssistant, entry_id: str) -> Store:
+    return Store(
+        hass, STORE_VERSION, BACKUP_STORE_KEY.format(entry_id), minor_version=STORE_MINOR_VERSION
+    )
+
+
 def _failed() -> AtelierError:
     return AtelierError("backup_failed", "The backup could not be saved, so nothing was changed")
 
@@ -94,6 +100,17 @@ def _remove_files(paths: list[Path]) -> None:
         path.unlink(missing_ok=True)
 
 
+def _remove_folder(root: Path) -> None:
+    """Delete one entry's image folder, then its two parents as far as they are empty."""
+    if root.exists():
+        shutil.rmtree(root)  # an error reaches the caller, which logs it
+    for parent in (root.parent, root.parent.parent):
+        try:
+            parent.rmdir()
+        except OSError:
+            return
+
+
 class RecipeBackupStore:
     """Newest-first snapshots per recipe in a Store, plus cover images as private files."""
 
@@ -106,18 +123,18 @@ class RecipeBackupStore:
 
     @classmethod
     async def async_load(cls, hass: HomeAssistant, entry_id: str) -> RecipeBackupStore:
-        store = Store(
-            hass,
-            STORE_VERSION,
-            BACKUP_STORE_KEY.format(entry_id),
-            minor_version=STORE_MINOR_VERSION,
-        )
+        store = _store(hass, entry_id)
         data = await store.async_load()
         if not isinstance(data, dict):
             data = {}
         data.setdefault("recipes", {})
         data.setdefault("lru", [])
         return cls(hass, entry_id, store, data)
+
+    @classmethod
+    def for_removal(cls, hass: HomeAssistant, entry_id: str) -> RecipeBackupStore:
+        """Without reading the stored data: an unreadable file must not block its removal."""
+        return cls(hass, entry_id, _store(hass, entry_id), {})
 
     @property
     def _root(self) -> Path:
@@ -232,5 +249,7 @@ class RecipeBackupStore:
 
     async def async_remove(self) -> None:
         """Drop the store and every image file of this entry (entry removal)."""
-        await self._store.async_remove()
-        await self._hass.async_add_executor_job(shutil.rmtree, self._root, True)
+        try:
+            await self._store.async_remove()
+        finally:
+            await self._hass.async_add_executor_job(_remove_folder, self._root)

@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
 import aiohttp
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.storage import Store
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
@@ -25,8 +31,10 @@ from custom_components.mealie_atelier.const import (
     STUDIO_STORE_KEY,
 )
 from custom_components.mealie_atelier.permissions import can_write
+from custom_components.mealie_atelier.recipe_backups import RecipeBackupStore
 
 from .conftest import MEALIE_URL
+from .mealie_fake import WEBP
 
 
 async def test_setup_and_unload_entry(hass: HomeAssistant, setup_integration: MockConfigEntry):
@@ -92,6 +100,118 @@ async def test_removing_the_entry_deletes_every_store(
     for key in keys:
         assert key not in hass_storage
     assert not [key for key in hass_storage if entry_id in key]
+
+
+async def _back_up_cover(store: RecipeBackupStore) -> None:
+    mealie = AsyncMock()
+    mealie.original_image.return_value = WEBP
+    user = SimpleNamespace(id="u1", name="Alex")
+    await store.async_snapshot(mealie, {"id": "r1", "image": "x"}, "image", user, image=True)
+
+
+async def test_removing_the_entry_deletes_only_its_cover_photos(
+    hass: HomeAssistant, tmp_path: Path, setup_integration: MockConfigEntry
+):
+    hass.config.config_dir = str(tmp_path)
+    root = tmp_path / "mealie_atelier" / "backups"
+    other = MockConfigEntry(domain=DOMAIN, entry_id="other-entry", data={})
+    other.add_to_hass(hass)
+    await _back_up_cover(setup_integration.runtime_data.backups)
+    await _back_up_cover(await RecipeBackupStore.async_load(hass, other.entry_id))
+    removed = root / setup_integration.entry_id
+    assert list(removed.rglob("*.webp"))
+
+    # An unreadable stored file must not matter: removal never reads it.
+    with patch("homeassistant.helpers.storage.Store.async_load", side_effect=HomeAssistantError):
+        await hass.config_entries.async_remove(setup_integration.entry_id)
+        await hass.async_block_till_done()
+
+    assert not removed.exists()
+    assert list((root / other.entry_id).rglob("*.webp"))
+
+    # The last entry takes the now empty parent folders with it.
+    await hass.config_entries.async_remove(other.entry_id)
+    await hass.async_block_till_done()
+
+    assert not (tmp_path / "mealie_atelier").exists()
+    assert tmp_path.exists()
+
+
+async def test_removing_the_entry_keeps_foreign_files_in_the_parent_folder(
+    hass: HomeAssistant, tmp_path: Path, setup_integration: MockConfigEntry
+):
+    hass.config.config_dir = str(tmp_path)
+    foreign = tmp_path / "mealie_atelier" / "notes.txt"
+    await _back_up_cover(setup_integration.runtime_data.backups)
+    foreign.write_text("keep")
+
+    await hass.config_entries.async_remove(setup_integration.entry_id)
+    await hass.async_block_till_done()
+
+    assert not (tmp_path / "mealie_atelier" / "backups").exists()
+    assert foreign.read_text() == "keep"
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        "custom_components.mealie_atelier.recipe_backups.Store.async_remove",
+        "custom_components.mealie_atelier.SyncStore.async_remove",
+    ],
+)
+async def test_a_failing_removal_step_does_not_stop_the_others(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    setup_integration: MockConfigEntry,
+    hass_storage: dict[str, Any],
+    broken: str,
+):
+    hass.config.config_dir = str(tmp_path)
+    entry_id = setup_integration.entry_id
+    await _back_up_cover(setup_integration.runtime_data.backups)
+    key = ALARMS_STORE_KEY.format(entry_id)
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": {}}
+
+    # recipe_backups.Store is the shared class: only the backup Store may fail here.
+    original = Store.async_remove
+    failing_key = BACKUP_STORE_KEY.format(entry_id)
+
+    async def only_backup_store_fails(store: Store) -> None:
+        if store.key == failing_key:
+            raise OSError("disk")
+        await original(store)
+
+    if "recipe_backups" in broken:
+        patched = patch(broken, only_backup_store_fails)
+    else:
+        patched = patch(broken, side_effect=OSError("disk"))
+    with patched:
+        await hass.config_entries.async_remove(entry_id)
+        await hass.async_block_till_done()
+
+    assert key not in hass_storage
+    assert not (tmp_path / "mealie_atelier" / "backups" / entry_id).exists()
+
+
+async def test_photos_that_cannot_be_deleted_are_logged(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    setup_integration: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+):
+    hass.config.config_dir = str(tmp_path)
+    await _back_up_cover(setup_integration.runtime_data.backups)
+    folder = tmp_path / "mealie_atelier" / "backups" / setup_integration.entry_id
+
+    folder.chmod(0o500)
+    try:
+        await hass.config_entries.async_remove(setup_integration.entry_id)
+        await hass.async_block_till_done()
+    finally:
+        folder.chmod(0o700)
+
+    assert folder.exists()
+    assert "Could not delete all data of a removed entry" in caplog.text
 
 
 async def test_setup_registers_nothing_in_hass_data(

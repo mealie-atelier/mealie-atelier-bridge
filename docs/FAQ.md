@@ -34,7 +34,7 @@ A Bridge older than 0.13.0 ignores the scale that newer cards send, so Mealie ad
 
 ## Are recipe changes backed up?
 
-Yes. Before every recipe write (structured ingredients, name, description, servings, steps, cover photo, step photos and restores) the Bridge saves a snapshot in Home Assistant storage: the newest 10 per recipe, for up to 200 recipes. Cover photos are kept as private files under `mealie_atelier/backups/` in the Home Assistant config folder, the newest 3 per recipe. If the backup cannot be written, nothing is changed in Mealie. Removing the integration deletes its backups.
+Yes. Before every recipe write (structured ingredients, name, description, servings, steps, cover photo, step photos and restores) the Bridge saves a snapshot in Home Assistant storage: the newest 10 per recipe, for up to 200 recipes. Cover photos are kept as private files under `mealie_atelier/backups/` in the Home Assistant config folder, the newest 3 per recipe. If the backup cannot be written, nothing is changed in Mealie. Removing the integration deletes its backups, cover photos included.
 
 ## Does removing a step photo delete the file in Mealie?
 
@@ -42,7 +42,7 @@ No. Mealie (checked up to v3.31) has no endpoint to delete a recipe asset. Remov
 
 ## How do I uninstall it?
 
-Remove the Mealie Atelier cards from your dashboards first, because a leftover card shows **Configuration error**. Then delete the integration entry (this deletes the recipe backups, sync rules, pantry and family data, journal and timers; backed up cover photos stay in `mealie_atelier/backups/` until you delete them), uninstall the Bridge and the cards via the Marketplace or HACS (for a manual install, remove the resource and the files by hand), and restart Home Assistant.
+Remove the Mealie Atelier cards from your dashboards first, because a leftover card shows **Configuration error**. Then delete the integration entry (this deletes the recipe backups including cover photos, sync rules, pantry and family data, journal and timers; if you removed an entry with Bridge 0.16.0 or older, its cover photos may still be in `mealie_atelier/backups/`: once no Bridge entry is left, you can delete that folder by hand), uninstall the Bridge and the cards via the Marketplace or HACS (for a manual install, remove the resource and the files by hand), and restart Home Assistant.
 
 ## Why is a large photo cut off or refused?
 

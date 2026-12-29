@@ -12,14 +12,18 @@ dependencies = []
 dev = [
     "pytest>=8.4",
     "pytest-asyncio>=1.2",
-    "pytest-homeassistant==2026.11.3",
+    "pytest-homeassistant==2026.12.4",
     "ruff==0.14.0",
 ]
 
 [tool.uv]
 package = false
-# Dev-only: Home Assistant pins an older Pillow with published advisories. The integration
-# does not ship or import Pillow; the tests do not depend on the pinned version.
+# Dev-only, both packages have advisories without a patched release.
+# orjson is left out: Home Assistant ships meteorjson-orjson, which answers "import orjson"
+# with meteorjson.
+exclude-dependencies = ["orjson"]
+# Pillow cannot be left out, Home Assistant imports it at startup, so the test plugin needs it.
+# The integration does not ship or import it.
 override-dependencies = ["pillow>=13.0.0"]
 
 [tool.pytest.ini_options]
